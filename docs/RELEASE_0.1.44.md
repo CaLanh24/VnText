@@ -11,3 +11,6 @@ The Owner asked (chat, 2026-11-29, relayed by Brain) to fold the outside review 
 
 ## Tests
 `tests/unit/test_first_use_0144.py` (six structural pins), the WPF harness fixture `FirstUse0144_MainButtonOpensThePickerWhenThereIsNoGame`, and the updated pins (`CompletionNotification_ExactlyOncePerOutcome` now expects the dialog only for the warning and the error).
+
+## Published
+Tag `v0.1.44` = `3a8e2132ce2815d55a6a05fc98de0dd2b1b16b15`; Setup sha256 `1ab28e9798cbf3cd77b6cfb8159ea2e6e0993c24955c745de38cb280412a30aa`; GitHub digests of the 5 assets equal the local files; update 0.1.43→0.1.44 read-back: 7345 files, 0 mismatches. Checked on the packaged app with a 3-line Ren'Py fixture and no Ren'Py tool: the main button reads "Chọn thư mục game" and opens the picker; after the folder is chosen the missing-tool notice with both buttons is shown.
