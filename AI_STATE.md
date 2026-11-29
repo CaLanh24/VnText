@@ -1,10 +1,11 @@
-# Current checkpoint — Đã phát hành 0.1.44, 2026-11-29
+# Current checkpoint — Đã phát hành 0.1.45, 2026-11-29
 
-**Release 0.1.44:** tag `v0.1.44` (annotated) = `3a8e2132ce2815d55a6a05fc98de0dd2b1b16b15` (main + tag đã push). https://github.com/CaLanh24/VnText/releases/tag/v0.1.44. Digest GitHub = local 5/5: Setup `1ab28e9798cbf3cd77b6cfb8159ea2e6e0993c24955c745de38cb280412a30aa` (287.308.800 B). Cập nhật 0.1.43→0.1.44: 7345 tệp, 0 lệch; release_verify PASS; WPF harness 37/37 fixture PASS (OFFSCREEN; chỉ assert dọn dự án >1 GiB fail do ngân sách trước epoch).
-**Nội dung (UX luồng Việt hóa lần đầu, từ rà soát ngoài 0.1.41):** P1-a nút chính 'Chọn thư mục game' mở picker khi chưa có nguồn (đã xác minh trên bản đóng gói); P1-b khối thông báo thiếu công cụ Ren'Py ngay sau nhận diện với 'Cài công cụ Ren'Py' / 'Chọn công cụ đã có' (đã thấy trên bản đóng gói, fixture Ren'Py 3 dòng); P2-a hoàn tất bằng toast thay hộp thoại; P2-b tiến trình 'Đang nạp bộ dịch…' + ẩn 'Mục: —'; P2-c nhãn 'Đã tạo gói, chưa cài vào game.' + cuộn tới/focus 'Cài trong VNText'.
-**NOT_PROVEN / còn mở:** dòng trạng thái vẫn ghi 'Sẵn sàng lấy text' cạnh khối cảnh báo thiếu công cụ (nên đổi chữ ở bản kế); chưa chạy ca CÓ công cụ Ren'Py, chưa đi hết tới gói cài 3/3 câu trên bản đóng gói, chưa kiểm Light/Dark và 100%/120%, chưa kiểm bằng Tab từng nút; P2-b/P2-c chỉ kiểm bằng test cấu trúc + harness, chưa xem trực quan. Thư mục `Documents/VNText Studio` (Setup 0.1.41, tạo 11/18, ghi gần nhất 11/28 20:56, 903 MB, có data/tools) không phải của DEV; chưa xóa, chờ Owner.
-Receipts: `TEST_RUN/agent-evidence/release-0.1.44/`.
-**Trước đó:** 0.1.43 (bảng giao diện chuẩn Ren'Py), 0.1.42, 0.1.41 — xem docs release tương ứng.
+**Release 0.1.45:** tag `v0.1.45` (annotated) = `14f1133514a3e5bb533b87a9c1f7b79b6f21df7d` (main + tag đã push). https://github.com/CaLanh24/VnText/releases/tag/v0.1.45. Digest GitHub = local 5/5: Setup `16258b184571cf0c148cda6545ef722357acb55e4790a50026c1584c63edcfc9` (287.309.312 B). Cập nhật 0.1.44→0.1.45: 7345 tệp, 0 lệch; release_verify PASS; WPF harness 37 fixture, terminal PASS (chỉ assert dọn dự án >1 GiB fail do ngân sách trước epoch).
+**Nội dung (hoàn thiện 5 mục UX còn thiếu):** P1-b dòng trạng thái/câu phân tích đổi thành 'Chưa có công cụ Ren'Py — chỉ xuất để xem' và nút chính 'Chỉ xuất để xem' khi thiếu công cụ (quay về 'Lấy text' khi có công cụ); P2-b tiến trình dịch 'Đang nạp bộ dịch…' → 'Đang dịch…' (bỏ nhãn kỹ thuật OPUS-MT) → 'Đã lưu N/N câu'.
+**Đã kiểm trên bản đóng gói (ảnh trong `TEST_RUN/agent-evidence/release-0.1.45/`):** ca thiếu công cụ (Light 100% và Dark 120%, nhãn + trạng thái + 2 nút, vòng focus), Tab: Cài công cụ → Chọn công cụ đã có → Chỉ xuất để xem → … đúng thứ tự; ca CÓ công cụ (nút 'Lấy text', xuất → dịch 3/3 → tạo gói), thấy 'Đang nạp bộ dịch' và 'Đã lưu 3/3 câu'; panel 'Đã tạo gói, chưa cài vào game.' + 'Cài trong VNText' (focus) + 'Mở thư mục bản Việt hóa'.
+**NOT_PROVEN / còn mở:** pha giữa 'Đang dịch…' chưa thấy trực quan (3 dòng dịch quá nhanh); chưa bấm 'Cài trong VNText' để ghi vào game; chưa chụp Light 120%/Dark 100% riêng, chưa kiểm Tab toàn trang; DPI hệ điều hành chỉ kiểm bằng tỷ lệ giao diện 120% của app. Thư mục `Documents/VNText Studio` (không phải của DEV) chưa xóa, chờ Owner.
+Receipts: `TEST_RUN/agent-evidence/release-0.1.45/`.
+**Trước đó:** 0.1.44 (luồng Việt hóa lần đầu), 0.1.43, 0.1.42 — xem docs release tương ứng.
 
 ## Điều còn hiệu lực từ các checkpoint trước
 
