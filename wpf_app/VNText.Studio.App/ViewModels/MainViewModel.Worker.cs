@@ -176,14 +176,14 @@ public sealed partial class MainViewModel
                         _translateProgressStep = userStep;
                         _translateProgressItem = evt.Item;
                         _translateProgressEta = eta;
-                        Raise(nameof(TranslateProgressStep)); Raise(nameof(TranslateProgressItem)); Raise(nameof(TranslateProgressEta)); Raise(nameof(TranslateProgressHasEta));
+                        Raise(nameof(TranslateProgressStep)); Raise(nameof(TranslateProgressItem)); Raise(nameof(TranslateProgressHasItem)); Raise(nameof(TranslateProgressEta)); Raise(nameof(TranslateProgressHasEta));
                     }
                     else if (_runningTask is "extract" or "analyze" or "image_inventory" or "image_extract")
                     {
                         _extractProgressStep = userStep;
                         _extractProgressItem = evt.Item ?? "";
                         _extractProgressEta = eta;
-                        Raise(nameof(ExtractProgressStep)); Raise(nameof(ExtractProgressItem)); Raise(nameof(ExtractProgressEta)); Raise(nameof(ExtractProgressHasEta));
+                        Raise(nameof(ExtractProgressStep)); Raise(nameof(ExtractProgressItem)); Raise(nameof(ExtractProgressHasItem)); Raise(nameof(ExtractProgressEta)); Raise(nameof(ExtractProgressHasEta));
                     }
                     else if (_runningTask is "patch" or "image_delivery" or "image_apply" or "image_rollback")
                     {
@@ -283,7 +283,7 @@ public sealed partial class MainViewModel
                     SetOwnedProgress(completedTask, evt.Ok ? 100 : null, evt.Ok ? "Hoàn tất" : imageCancelled ? "Đã hủy" : "Đã dừng — xem Nhật ký");
                     CompleteImageTask(completedTask, evt);
                     if (!imageCancelled)
-                        RequestCompletion("VNText Studio — Dịch ảnh", ImageStatus, evt.Ok ? "info" : "error");
+                        if (evt.Ok) ShowToast(ImageStatus, "info", playSound: false); else RequestCompletion("VNText Studio — Dịch ảnh", ImageStatus, "error");
                     FinishCancelAndExit();
                     break;
                 }
@@ -303,7 +303,7 @@ public sealed partial class MainViewModel
                     _translateProgressItem = "";
                     _translateProgressEta = "";
                     Raise(nameof(TranslateProgressStep));
-                    Raise(nameof(TranslateProgressItem));
+                    Raise(nameof(TranslateProgressItem)); Raise(nameof(TranslateProgressHasItem));
                     Raise(nameof(TranslateProgressEta));
                     Raise(nameof(TranslateProgressHasEta));
                 }
@@ -439,8 +439,11 @@ public sealed partial class MainViewModel
                     {
                         // Detection success is a quiet notification (it runs automatically and again for each source/output choice); only the
                         // user-started long tasks keep the completion dialog.  Warnings, failures and the pre-extract guard are unchanged.
+                        // 0.1.44: a finished step that needs no decision is announced on the screen (toast + the page's own status), not in a dialog
+                        // that covers the next screen; the person still gets the automatic page change and the filled CSV.
                         if (completedTask == "analyze") ShowToast(doneMsg, "success", playSound: false);
-                        else RequestCompletion("VNText Studio — Hoàn tất", doneMsg, "success");
+                        else if (completedTask == "patch") ShowToast(UiText.Translate("Đã tạo gói bản Việt hóa; chưa cài vào game. Chọn “Cài trong VNText” để cài."), "success");
+                        else ShowToast(doneMsg, "success");
                         LogExpanded = true;
                     }
                 }

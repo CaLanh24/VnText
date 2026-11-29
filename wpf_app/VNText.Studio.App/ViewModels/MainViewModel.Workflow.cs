@@ -377,9 +377,10 @@ public sealed partial class MainViewModel
         if (Busy) return;
         if (string.IsNullOrWhiteSpace(InputPath))
         {
-            AppendLog("Chọn thư mục game trước khi lấy text.");
+            // 0.1.44: with no game chosen the main button IS "Chọn thư mục game": open the picker straight away (a data file stays reachable from the menu).
             StatusText = "Chưa chọn game";
             SelectedTab = WorkflowTabs.Extract;
+            if (ChooseInputCommand.CanExecute(null)) ChooseInput();
             return;
         }
         if (string.IsNullOrWhiteSpace(OutputPath))
@@ -443,7 +444,7 @@ public sealed partial class MainViewModel
             return;
         }
         TranslateButtonGreen = false;
-        BeginTask("translate", BuildTranslateParameters(csv), "Đang dịch offline…");
+        BeginTask("translate", BuildTranslateParameters(csv), "Đang nạp bộ dịch…");
     }
 
     private void ExportCloudRepairPackage()
@@ -752,7 +753,7 @@ public sealed partial class MainViewModel
         if (task is "extract" or "analyze")
         {
             _extractProgressStep = statusLabel; _extractProgressItem = ""; _extractProgressEta = "";
-            Raise(nameof(ExtractProgressStep)); Raise(nameof(ExtractProgressItem)); Raise(nameof(ExtractProgressEta)); Raise(nameof(ExtractProgressHasEta));
+            Raise(nameof(ExtractProgressStep)); Raise(nameof(ExtractProgressItem)); Raise(nameof(ExtractProgressHasItem)); Raise(nameof(ExtractProgressEta)); Raise(nameof(ExtractProgressHasEta));
             _extractTaskStopwatch.Restart(); Raise(nameof(ExtractProgressElapsed));
             StartWorkflowElapsedTimer();
         }
@@ -768,7 +769,7 @@ public sealed partial class MainViewModel
             _translateProgressStep = statusLabel;
             _translateProgressItem = "";
             _translateProgressEta = "";
-            Raise(nameof(TranslateProgressStep)); Raise(nameof(TranslateProgressItem)); Raise(nameof(TranslateProgressEta)); Raise(nameof(TranslateProgressHasEta));
+            Raise(nameof(TranslateProgressStep)); Raise(nameof(TranslateProgressItem)); Raise(nameof(TranslateProgressHasItem)); Raise(nameof(TranslateProgressEta)); Raise(nameof(TranslateProgressHasEta));
             _translateTaskStopwatch.Restart();
             _translateElapsedTimer ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             _translateElapsedTimer.Tick -= OnTranslateElapsedTick;

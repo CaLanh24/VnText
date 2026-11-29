@@ -110,6 +110,9 @@ public partial class MainWindow : Window
             vm.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(vm.UiScale)) ApplyScale();
+                // 0.1.44: a finished package must not wait below the fold: bring the install/open buttons into view and put the keyboard on "Cài trong VNText".
+                if (e.PropertyName == nameof(vm.PatchDeliveryReady) && vm.PatchDeliveryReady)
+                    Dispatcher.BeginInvoke(new Action(() => { PatchDeliveryInstructionsPanel.BringIntoView(); PatchInstallButton.Focus(); }), System.Windows.Threading.DispatcherPriority.Loaded);
                 if (e.PropertyName is nameof(vm.Language) or nameof(vm.Theme) or nameof(vm.BackgroundStrength)) ApplyPreferences();
                 if (e.PropertyName == nameof(vm.SelectedTab)) { PageScrollViewer.ScrollToTop(); Dispatcher.BeginInvoke(new Action(() => UiText.Apply(this)), System.Windows.Threading.DispatcherPriority.ContextIdle); }
             };

@@ -496,15 +496,24 @@
                                         <TextBlock Text="{Binding ExtractProgressStep}" TextWrapping="Wrap" FontSize="{StaticResource UiBodySize}" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" Visibility="{Binding ExtractProgressActive, Converter={StaticResource BoolToVis}}" />
                                         <TextBlock x:Name="ExtractStatusLine" Text="{Binding ExtractStatusText, Converter={StaticResource UiTextDynamic}}" TextWrapping="Wrap" FontSize="{StaticResource UiCaptionSize}" Foreground="{DynamicResource InkBrush}" Margin="0,3,0,0" />
                                         <StackPanel Margin="0,5,0,0" Visibility="{Binding ExtractProgressActive, Converter={StaticResource BoolToVis}}">
-                                                                                        <TextBlock Text="{Binding ExtractProgressItem, Converter={StaticResource UiTextFormat}, ConverterParameter='Mục: {0}'}" FontSize="{StaticResource UiCaptionSize}" Foreground="{DynamicResource MutedBrush}" Margin="0,0,14,0" TextTrimming="CharacterEllipsis" MaxWidth="560" ToolTip="{Binding ExtractProgressItem}" />
+                                                                                        <TextBlock Text="{Binding ExtractProgressItem, Converter={StaticResource UiTextFormat}, ConverterParameter='Mục: {0}'}" Visibility="{Binding ExtractProgressHasItem, Converter={StaticResource BoolToVis}}" FontSize="{StaticResource UiCaptionSize}" Foreground="{DynamicResource MutedBrush}" Margin="0,0,14,0" TextTrimming="CharacterEllipsis" MaxWidth="560" ToolTip="{Binding ExtractProgressItem}" />
                                             <TextBlock Text="{Binding ExtractProgressElapsed, Converter={StaticResource UiTextDynamic}}" FontSize="{StaticResource UiCaptionSize}" Foreground="{DynamicResource MutedBrush}" Margin="0,0,14,0" />
                                         </StackPanel>
                                         <TextBlock Text="{Binding ExtractProgressEta, Converter={StaticResource UiTextFormatLabel}, ConverterParameter='Ước tính còn: {0}'}" FontSize="{StaticResource UiCaptionSize}" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0" Visibility="{Binding ExtractProgressHasEta, Converter={StaticResource BoolToVis}}" />
                                     </StackPanel>
+                                    <Border x:Name="RenpyToolNotice" Grid.Row="1" Grid.Column="0" Style="{StaticResource SubtlePanelBorder}" Padding="12,8" Margin="0,12,0,0" Visibility="{Binding RenpyToolNoticeVisible, Converter={StaticResource BoolToVis}}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding RenpyToolNoticeText, Converter={StaticResource UiTextDynamic}}" TextWrapping="Wrap" FontSize="{StaticResource UiCaptionSize}" Foreground="{DynamicResource InkBrush}" />
+                                            <WrapPanel Margin="0,8,0,0">
+                                                <Button x:Name="RenpyToolInstallButton" Content="Cài công cụ Ren'Py" Style="{StaticResource OutlineButton}" Command="{Binding DownloadRenpySdkCommand}" Margin="0,0,8,0" />
+                                                <Button x:Name="RenpyToolChooseButton" Content="Chọn công cụ đã có" Style="{StaticResource OutlineButton}" Command="{Binding ChooseRenpySdkCommand}" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
                                     <Button x:Name="ExtractRunButton" Grid.Row="1" Grid.Column="1" Style="{StaticResource PrimaryButton}" VerticalAlignment="Center" Margin="12,12,0,0" Command="{Binding RunExtractCommand}">
                                         <StackPanel Orientation="Horizontal">
                                             <Path Data="{StaticResource ScanIconGeometry}" Style="{StaticResource VectorIconStyle}" Stroke="White" Width="16" Height="16" Margin="0,0,8,0" />
-                                            <TextBlock Text="Lấy text" Foreground="White" />
+                                            <TextBlock x:Name="ExtractRunLabelText" Text="{Binding ExtractRunLabel, Converter={StaticResource UiTextDynamic}}" Foreground="White" />
                                         </StackPanel>
                                     </Button>
                                 </Grid>
@@ -679,7 +688,7 @@
                                                      Visibility="{Binding TranslateProgressActive, Converter={StaticResource BoolToVis}}" />
                                         <StackPanel Grid.Row="2" Margin="0,8,0,0" Visibility="{Binding TranslateProgressActive, Converter={StaticResource BoolToVis}}">
                                             <TextBlock Text="{Binding TranslateProgressStep, Converter={StaticResource UiTextFormatLabel}, ConverterParameter='Bước: {0}'}" FontSize="{StaticResource UiCaptionSize}" Foreground="{DynamicResource MutedBrush}" Margin="0,0,18,0" />
-                                            <TextBlock Text="{Binding TranslateProgressItem, Converter={StaticResource UiTextFormat}, ConverterParameter='Mục: {0}'}" FontSize="{StaticResource UiCaptionSize}" Foreground="{DynamicResource MutedBrush}" Margin="0,0,18,0" TextTrimming="CharacterEllipsis" MaxWidth="460" ToolTip="{Binding TranslateProgressItem}" />
+                                            <TextBlock Text="{Binding TranslateProgressItem, Converter={StaticResource UiTextFormat}, ConverterParameter='Mục: {0}'}" Visibility="{Binding TranslateProgressHasItem, Converter={StaticResource BoolToVis}}" FontSize="{StaticResource UiCaptionSize}" Foreground="{DynamicResource MutedBrush}" Margin="0,0,18,0" TextTrimming="CharacterEllipsis" MaxWidth="460" ToolTip="{Binding TranslateProgressItem}" />
                                             <TextBlock Text="{Binding TranslateProgressElapsed, Converter={StaticResource UiTextDynamic}}" FontSize="{StaticResource UiCaptionSize}" Foreground="{DynamicResource MutedBrush}" />
                                         </StackPanel>
                                         <TextBlock Grid.Row="3" Text="{Binding TranslateProgressEta, Converter={StaticResource UiTextFormatLabel}, ConverterParameter='Ước tính còn: {0}'}" FontSize="{StaticResource UiCaptionSize}" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0" Visibility="{Binding TranslateProgressHasEta, Converter={StaticResource BoolToVis}}" />
@@ -945,11 +954,12 @@
                                 <Border x:Name="PatchDeliveryInstructionsPanel" Grid.Row="4" Style="{StaticResource SubtlePanelBorder}" Margin="0,24,0,0"
                                         Visibility="{Binding PatchDeliveryReady, Converter={StaticResource BoolToVis}}">
                                     <StackPanel>
+                                        <TextBlock x:Name="PatchBuiltNotInstalledText" Text="Đã tạo gói, chưa cài vào game." FontSize="{StaticResource UiBodySize}" FontWeight="Bold" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" Margin="0,0,0,4" />
                                         <TextBlock Text="{Binding PatchDeliveryLabel, Converter={StaticResource UiTextDynamic}}" FontSize="{StaticResource UiBodySize}" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
                                         <TextBlock Text="{Binding PatchInstallInstructions, Converter={StaticResource UiTextDynamic}}" FontSize="{StaticResource UiBodySize}" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0" TextWrapping="Wrap" />
                                         <WrapPanel Margin="0,12,0,0">
-                                            <Button Content="Cài trong VNText" Style="{StaticResource PrimaryButton}" Command="{Binding InstallDeliveredPatchCommand}" Margin="0,0,10,0" />
-                                            <Button Content="Mở thư mục bản Việt hóa" Style="{StaticResource OutlineButton}" Command="{Binding OpenDeliveredPatchCommand}" />
+                                            <Button x:Name="PatchInstallButton" Content="Cài trong VNText" Style="{StaticResource PrimaryButton}" Command="{Binding InstallDeliveredPatchCommand}" Margin="0,0,10,0" />
+                                            <Button x:Name="PatchOpenFolderButton" Content="Mở thư mục bản Việt hóa" Style="{StaticResource OutlineButton}" Command="{Binding OpenDeliveredPatchCommand}" />
                                         </WrapPanel>
                                     </StackPanel>
                                 </Border>

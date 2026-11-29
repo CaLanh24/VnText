@@ -623,7 +623,7 @@ class WpfWorkflowTests(unittest.TestCase):
         self.assertIn("DisabledForegroundBrush", (ROOT / "wpf_app" / "VNText.Studio.App" / "Themes" / "ControlStyles.xaml").read_text(encoding="utf-8"))
         # (4) the two Lấy text actions share one row and one centre line; the status has its own row
         self.assertNotIn('x:Name="ExtractImageTextButton"', xaml)         # the image workspace lives only in Translate; Extract has one action
-        row = xaml[xaml.index('x:Name="ExtractRunButton"'):xaml.index("Lấy text\" Foreground=\"White\"")]
+        row = xaml[xaml.index('x:Name="ExtractRunButton"'):xaml.index('x:Name="ExtractRunLabelText"')]
         self.assertIn('x:Name="ExtractRunButton" Grid.Row="1" Grid.Column="1"', row)
         self.assertIn('Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"', xaml)
         # (5) readable filter label with the stored value untouched; the Patch picker names its own step

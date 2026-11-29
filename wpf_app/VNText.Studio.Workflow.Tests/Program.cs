@@ -163,6 +163,7 @@ internal static partial class Program
             Run("Owner0136_Issue6_PatchFailureIsExplainedInPlaceWithBugReportButtons", Owner0136_Issue6_PatchFailureIsExplainedInPlaceWithBugReportButtons, csvFailures);
             Run("Owner0140_ImageNamesShowThePathNotTheEncodedArchiveReference", Owner0140_ImageNamesShowThePathNotTheEncodedArchiveReference, csvFailures);
             Run("Owner0140_CsvFromAnotherFolderIsSaidNextToTheOutputFolder", Owner0140_CsvFromAnotherFolderIsSaidNextToTheOutputFolder, csvFailures);
+            Run("FirstUse0144_MainButtonOpensThePickerWhenThereIsNoGame", FirstUse0144_MainButtonOpensThePickerWhenThereIsNoGame, csvFailures);
             Run("Owner0137_Group1_MissingTranslatorSaysItInPlainWordsWithInstallButton", Owner0137_Group1_MissingTranslatorSaysItInPlainWordsWithInstallButton, csvFailures);
             Run("Owner0137_Group1_ResourcesAreSummarisedOnceWithAFixButton", Owner0137_Group1_ResourcesAreSummarisedOnceWithAFixButton, csvFailures);
             Run("Owner0137_Group1_ExtractLogNeverShowsInternalStatesOrTypeNames", Owner0137_Group1_ExtractLogNeverShowsInternalStatesOrTypeNames, csvFailures);
@@ -3977,13 +3978,12 @@ internal static partial class Program
         vm.TestSimulateTaskComplete("patch", error);
         vm.TestHandleWorkerEvent(error);
 
-        AssertEqual(3, notifications.Count);
-        AssertEqual("success", notifications[0].Kind);
-        AssertEqual("warning", notifications[1].Kind);
-        AssertEqual("error", notifications[2].Kind);
-        AssertTrue(notifications[0].Message.Contains("Lấy text"));
-        AssertTrue(notifications[1].Message.Contains("2 câu chưa dịch"));
-        AssertTrue(notifications[2].Message.Contains("Bản dịch lỗi") && notifications[2].Message.Contains("Cách xử lý"));   // 0.1.36: a failed patch is explained
+        // 0.1.44: a clean success is announced by a toast, not a covering dialog; only the warning (a decision) and the error use the dialog.
+        AssertEqual(2, notifications.Count);
+        AssertEqual("warning", notifications[0].Kind);
+        AssertEqual("error", notifications[1].Kind);
+        AssertTrue(notifications[0].Message.Contains("2 câu chưa dịch"));
+        AssertTrue(notifications[1].Message.Contains("Bản dịch lỗi") && notifications[1].Message.Contains("Cách xử lý"));   // 0.1.36: a failed patch is explained
     }
 
     private static void ReleaseVerifyRunner_ValidatesExactPortablePythonHome()

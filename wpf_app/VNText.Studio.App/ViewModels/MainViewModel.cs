@@ -251,6 +251,7 @@ public sealed partial class MainViewModel : NotifyBase, IDisposable
             {
                 Raise(nameof(InputDisplay));
                 Raise(nameof(ExtractStatusText));
+                Raise(nameof(ExtractRunLabel)); Raise(nameof(RenpyToolNoticeVisible)); Raise(nameof(RenpyToolNoticeText));
                 InvalidateAnalyzeIfInputsChanged();
                 RefreshGameFolderBoundary();
                 ScheduleAutoAnalyze();
@@ -600,6 +601,8 @@ public sealed partial class MainViewModel : NotifyBase, IDisposable
         : TranslateReadinessText;
     public string TranslateProgressStep => _translateProgressStep;
     public string TranslateProgressItem => string.IsNullOrWhiteSpace(_translateProgressItem) ? "—" : _translateProgressItem;
+    public bool TranslateProgressHasItem => !string.IsNullOrWhiteSpace(_translateProgressItem);
+    public bool ExtractProgressHasItem => !string.IsNullOrWhiteSpace(_extractProgressItem);
     public string TranslateProgressEta => _translateProgressEta;
     public bool TranslateProgressHasEta => !string.IsNullOrWhiteSpace(_translateProgressEta);
     public bool TranslateProgressActive => Busy && OwnsTranslateProgressTask(_runningTask);
@@ -753,6 +756,7 @@ public sealed partial class MainViewModel : NotifyBase, IDisposable
         {
             if (Set(ref _renpySdkAction, value ?? "auto"))
             {
+                Raise(nameof(RenpyToolNoticeVisible)); Raise(nameof(RenpyToolNoticeText));
                 Raise(nameof(RenpySdkStatus));
                 Raise(nameof(ExtractProgressHeading));
             }
@@ -772,7 +776,7 @@ public sealed partial class MainViewModel : NotifyBase, IDisposable
     public bool RenpySdkOptionsVisible
     {
         get => _renpySdkOptionsVisible;
-        private set => Set(ref _renpySdkOptionsVisible, value);
+        private set { if (Set(ref _renpySdkOptionsVisible, value)) { Raise(nameof(RenpyToolNoticeVisible)); Raise(nameof(RenpyToolNoticeText)); } }
     }
 
     public string RenpySdkStatus => RenpySdkRecovery.FormatStatus(RenpySdkAction, RenpySdkError);
