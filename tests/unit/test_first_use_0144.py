@@ -15,7 +15,7 @@ class FirstUseFlow(unittest.TestCase):
         xaml = read("MainWindow.xaml")
         self.assertIn('x:Name="ExtractRunLabelText" Text="{Binding ExtractRunLabel,', xaml)
         vm = read("ViewModels/MainViewModel.FirstUse.cs")
-        self.assertIn('"Chọn thư mục game" : "Lấy text"', vm)
+        self.assertIn('"Chọn thư mục game" : RenpyToolNoticeVisible ? "Chỉ xuất để xem" : "Lấy text"', vm)
         workflow = read("ViewModels/MainViewModel.Workflow.cs")
         self.assertRegex(workflow, r"string\.IsNullOrWhiteSpace\(InputPath\)\)\s*\{[^}]*ChooseInput\(\)")
 

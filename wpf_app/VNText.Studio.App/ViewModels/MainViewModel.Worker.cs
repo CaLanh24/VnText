@@ -610,6 +610,14 @@ public sealed partial class MainViewModel
                 else if (fullyComplete)
                 {
                     ProgressPercent = 100;
+                    if (completedTask == "translate")
+                    {
+                        // 0.1.45: the third and last phase of the translate progress — what was saved, N of N.
+                        var savedLines = evt.Translated + evt.Pending + evt.ReviewOnly + evt.Blocked;
+                        _translateProgressStep = savedLines > 0 ? UiText.Msg("Đã lưu {0}/{0} câu", savedLines.ToString("N0")) : "Đã lưu bản dịch";
+                        _translateProgressItem = ""; _translateProgressEta = "";
+                        Raise(nameof(TranslateProgressStep)); Raise(nameof(TranslateProgressItem)); Raise(nameof(TranslateProgressHasItem)); Raise(nameof(TranslateProgressEta)); Raise(nameof(TranslateProgressHasEta));
+                    }
                     var lateAnalyze = isAnalyze && _analyzeRejectLate;
                     ProgressSubtitle = lateAnalyze ? "Đầu vào đã đổi" : isAnalyze ? "Phân tích hoàn tất" : "Hoàn tất";
                     StatusText = lateAnalyze ? "Đầu vào đã đổi" : isAnalyze ? "Đã phân tích" : "Hoàn tất";

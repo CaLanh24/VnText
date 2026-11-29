@@ -136,7 +136,7 @@ public sealed partial class MainViewModel
             }
             _resourcesChecked = count > 0; _resourcesAllReady = count > 0 && allReady;
             _renpyToolReady = report.RootElement.GetProperty("resources").EnumerateArray().Any(r => r.GetProperty("resource").GetString() == "renpy" && r.GetProperty("ready").GetBoolean());
-            Raise(nameof(RenpyToolNoticeVisible)); Raise(nameof(RenpyToolNoticeText));
+            RaiseRenpyToolNotice();
             AppendLog(string.Join("\n", lines));      // the per-resource detail stays in the log; the page shows one brief state
             ResourceStatus = _resourcesAllReady
                 ? "Sẵn sàng · bộ dịch, công cụ cho game Ren’Py và nhận diện chữ đã cài trên máy."

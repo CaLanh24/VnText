@@ -130,6 +130,7 @@ public sealed partial class MainViewModel
             if (_analyzeIdentity is null) return UiText.Translate("Đầu vào đã đổi; hệ thống sẽ nhận diện lại khi đủ nguồn và nơi lưu bản dịch.");
             return _analyzeOutcome switch
             {
+                AnalyzeOutcome.Identified when RenpyToolNoticeVisible => UiText.Format("{0} · Chưa có công cụ Ren'Py — chỉ xuất để xem.", UiText.Translate(_analyzeEngineSummary).Replace("Engine: ", "").Replace("Loại game: ", "")),
                 AnalyzeOutcome.Identified => UiText.Format("{0} · Sẵn sàng lấy text.", UiText.Translate(_analyzeEngineSummary).Replace("Engine: ", "").Replace("Loại game: ", "")),
                 AnalyzeOutcome.IdentifiedIncomplete => UiText.Format("Đã nhận diện: {0}, nhưng danh sách dữ liệu của game chưa đầy đủ. Xem lỗi quét trước khi Lấy text.", UiText.Translate(_analyzeEngineSummary).Replace("Engine: ", "").Replace("Loại game: ", "")),
                 AnalyzeOutcome.Unsupported => UiText.Translate("Chưa nhận diện được loại game được hỗ trợ trong thư mục này. Kiểm tra lại thư mục game đã chọn."),

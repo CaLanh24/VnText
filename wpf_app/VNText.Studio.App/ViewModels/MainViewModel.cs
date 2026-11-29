@@ -251,7 +251,7 @@ public sealed partial class MainViewModel : NotifyBase, IDisposable
             {
                 Raise(nameof(InputDisplay));
                 Raise(nameof(ExtractStatusText));
-                Raise(nameof(ExtractRunLabel)); Raise(nameof(RenpyToolNoticeVisible)); Raise(nameof(RenpyToolNoticeText));
+                Raise(nameof(ExtractRunLabel)); RaiseRenpyToolNotice();
                 InvalidateAnalyzeIfInputsChanged();
                 RefreshGameFolderBoundary();
                 ScheduleAutoAnalyze();
@@ -633,7 +633,7 @@ public sealed partial class MainViewModel : NotifyBase, IDisposable
         ? ""
         : string.Equals(_extractStatusInputPath, InputPath, StringComparison.OrdinalIgnoreCase)
             && !string.IsNullOrEmpty(_extractOwnedStatus) ? _extractOwnedStatus
-            : string.IsNullOrWhiteSpace(InputPath) ? "" : "Sẵn sàng lấy text";
+            : string.IsNullOrWhiteSpace(InputPath) ? "" : RenpyToolNoticeVisible ? "Chưa có công cụ Ren'Py — chỉ xuất để xem" : "Sẵn sàng lấy text";
 
     public string LogSubtitle
     {
@@ -756,7 +756,7 @@ public sealed partial class MainViewModel : NotifyBase, IDisposable
         {
             if (Set(ref _renpySdkAction, value ?? "auto"))
             {
-                Raise(nameof(RenpyToolNoticeVisible)); Raise(nameof(RenpyToolNoticeText));
+                RaiseRenpyToolNotice();
                 Raise(nameof(RenpySdkStatus));
                 Raise(nameof(ExtractProgressHeading));
             }
@@ -776,7 +776,7 @@ public sealed partial class MainViewModel : NotifyBase, IDisposable
     public bool RenpySdkOptionsVisible
     {
         get => _renpySdkOptionsVisible;
-        private set { if (Set(ref _renpySdkOptionsVisible, value)) { Raise(nameof(RenpyToolNoticeVisible)); Raise(nameof(RenpyToolNoticeText)); } }
+        private set { if (Set(ref _renpySdkOptionsVisible, value)) { RaiseRenpyToolNotice(); } }
     }
 
     public string RenpySdkStatus => RenpySdkRecovery.FormatStatus(RenpySdkAction, RenpySdkError);

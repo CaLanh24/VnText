@@ -1080,7 +1080,7 @@ def _run_ct2_translate_impl(
         prog(
             done=done_offset,
             total=total,
-            step="Đang dịch OPUS-MT",
+            step="Đang dịch…",
             item=f"{done_offset}/{total}",
         )
 
@@ -1277,7 +1277,7 @@ def _run_ct2_translate_impl(
         prog(
             done=done_offset + min(start + len(chunk), len(mt_targets)),
             total=total,
-            step="Đang dịch OPUS-MT",
+            step="Đang dịch…",
             item=f"{done_offset + min(start + len(chunk), len(mt_targets))}/{total}",
         )
 
