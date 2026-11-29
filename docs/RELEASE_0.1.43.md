@@ -14,3 +14,6 @@ The Owner's real bug package (a game patched with 0.1.41) showed the shape of "m
 
 ## Tests
 `tests/unit/test_renpy_common_ui_0143.py`: placeholders and markup of every table entry, coverage of the player-facing screens, table keys ⊆ SDK strings, the patch writes the known strings and counts the unknown ones, the statistics line.
+
+## Published
+Tag `v0.1.43` = `9b8a7b178b9559adff27bdb2f03850b163969748`; Setup sha256 `461ddd6eee2f7e439517905dad3394791299a783a22d6efa08c0ad117125a966`; GitHub digests of the 5 assets equal the local files; update 0.1.42→0.1.43 read-back: 7345 files, 0 mismatches.
