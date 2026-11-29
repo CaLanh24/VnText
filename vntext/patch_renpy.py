@@ -772,6 +772,28 @@ def apply_renpy_translation_package(csv_path: str, manifest_path: str, game_root
             if prior is not None and prior != translation:
                 raise RenPyPatchError(f"conflicting Ren'Py string translations for {source!r}")
             requested_strings[string_identity] = translation
+    # 0.1.43: the strings Ren'Py itself ships (menus, save pages, confirmations...) are not game-owned, so extraction keeps them out of the CSV.  Write
+    # the Vietnamese wording of the built-in table for the ones this game uses; a string the table does not know stays English and is counted.
+    common_ui_written = 0
+    common_ui_untranslated = 0
+    try:
+        common_doc = json.loads((Path(csv_path).parent / "renpy_engine_common_exclusions.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        common_doc = {}
+    from vntext.renpy_common_vi import vietnamese_for
+    from vntext.renpy_markup import has_markup_problem as _common_markup_problem
+    for item in common_doc.get("entries", []) if isinstance(common_doc, dict) else []:
+        if not isinstance(item, dict) or str(item.get("import_method") or "") != "renpy_string":
+            continue
+        common_source = str((item.get("locator") or {}).get("source") or item.get("source_text") or "")
+        common_vi = vietnamese_for(common_source)
+        identity = ("vietnamese", common_source)
+        if common_vi and not _common_markup_problem(common_source, common_vi):
+            if identity not in requested_strings:
+                requested_strings[identity] = common_vi
+                common_ui_written += 1
+        elif identity not in requested_strings:
+            common_ui_untranslated += 1
     if not dialogues and not requested_strings:
         # Every row was omitted (untranslated / unsafe): there is nothing to write.  Never emit an empty overlay that could read back as a patch.
         raise RenPyPatchError("Không có dòng nào đủ điều kiện để đưa vào bản Việt hóa (chưa có dòng nào được dịch và qua kiểm tra); không tạo bản Việt hóa rỗng. [no translated eligible rows: " + json.dumps(omitted_by_reason, sort_keys=True) + "]")
@@ -1132,6 +1154,8 @@ def apply_renpy_translation_package(csv_path: str, manifest_path: str, game_root
     verification["review_only_skipped"] = excluded_review_only
     verification["omitted_by_reason"] = dict(omitted_by_reason)
     verification["repaired_markup_keys"] = sorted(repaired_markup_keys)
+    verification["common_ui_translated"] = common_ui_written
+    verification["common_ui_untranslated"] = common_ui_untranslated
     verification["omitted_unlocatable_keys"] = sorted(unlocatable_keys)
     verification["omitted_conflict_keys"] = sorted(conflict_keys)
     verification["existing_translation_conflicts"] = {"count": len(conflict_keys), "files": conflict_files}

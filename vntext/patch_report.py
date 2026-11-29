@@ -69,6 +69,8 @@ def build_patch_report(patch_out: str | Path, extract_status: str | Path | None 
         "patched_failed_readback": failed,
         "repaired_markup": len(verification.get("repaired_markup_keys") or []),
         "already_satisfied": int(verification.get("already_satisfied", 0) or 0),
+        "common_ui_translated": int(verification.get("common_ui_translated", 0) or 0),
+        "common_ui_untranslated": int(verification.get("common_ui_untranslated", 0) or 0),
         "kept_english_in_patch": kept_english,
         "left_out_before_patch": outside_patch,
         "native_units": int(extract.get("native_units", 0) or 0),
@@ -89,6 +91,9 @@ def format_patch_report_vi(report: dict) -> list[str]:
         lines.append(f"Không nằm trong bản dịch ngay từ lúc lấy text: {sum(left.values())} mục.")
         for words, number in sorted(left.items(), key=lambda item: -item[1]):
             lines.append(f"  - {number} mục {words}")
+    if report.get("common_ui_translated") or report.get("common_ui_untranslated"):
+        lines.append(f"Chuỗi giao diện chuẩn của Ren'Py (menu, trang lưu, hộp xác nhận…): {report.get('common_ui_translated', 0)} chuỗi đã dịch bằng bảng có sẵn"
+                     + (f"; {report['common_ui_untranslated']} chuỗi chưa có trong bảng nên giữ tiếng Anh (phần lớn là chuỗi cho nhà phát triển)." if report.get("common_ui_untranslated") else "."))
     if report.get("already_satisfied"):
         lines.append(f"Game đã có đúng bản dịch này sẵn: {report['already_satisfied']} câu.")
     return lines
