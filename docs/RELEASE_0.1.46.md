@@ -12,3 +12,6 @@ The 6 blocked rows of that package (5 `review_only`: static screen strings not y
 
 ## Tests
 `tests/unit/test_renpy_font_fallback_0146.py` (lacking font → bundled font and report line; complete font unchanged; unreadable font stops before the archive is opened; per-read hash vs batch proof, and a changed archive is caught by the final proof), the updated `test_renpy_glyph_fallback` (an existing overlay no longer blocks the fallback).
+
+## Published
+Tag `v0.1.46` = `a465951c67e1244138582a24d97d8c5a2cf46dd6`; Setup sha256 `3800b23e87c3b1de124ebd6b929f79d3be81fe8fac020df166e76deac5f75a94`; GitHub digests of the 5 assets equal the local files; update 0.1.45→0.1.46 read-back: 7345 files, 0 mismatches. Packaged Python 0.1.46 on a synthetic Ren'Py fixture: a font without Vietnamese letters patches in 0.14 s with the bundled font and the report line; font support over a synthetic 1.5 GB RPA (100 fonts, 100 scripts) 0.9 s (was ~190 s per pass). Not proven: through the packaged UI; the complete-font case on the packaged build (unit test only); the real package itself (anonymous: no font contents).
