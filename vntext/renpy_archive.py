@@ -220,7 +220,9 @@ class RenPyArchive:
             for block in iter(lambda: f.read(1024 * 1024), b""): digest.update(block)
         return digest.hexdigest()
 
-    def read_member(self, name: str) -> dict:
+    def read_member(self, name: str, *, defer_proof: bool = False) -> dict:
+        """``defer_proof``: a strict archive normally re-hashes the whole container after EVERY member read (a multi-GB archive x ~100 reads took ~17 minutes in
+        a real run).  A batch reader passes True (size/mtime are still checked per read) and MUST finish with one ``verify_unchanged()``."""
         try: chunks = self.members[name]
         except KeyError as exc: raise RenPyArchiveError(f"archive member not found: {name}") from exc
         if sum(length + len(prefix) for _offset, length, prefix in chunks) > MAX_MEMBER_BYTES:
@@ -232,7 +234,7 @@ class RenPyArchive:
                 if len(data) != length: raise RenPyArchiveError("RPA member changed or truncated during read")
                 parts.append(prefix + data)
         content = b"".join(parts)
-        if self.strict:
+        if self.strict and not defer_proof:
             if self._hash_file() != self.container_sha256:
                 raise RenPyArchiveError("RPA archive changed while its member was being read")
         else:

@@ -635,6 +635,18 @@ def apply_renpy_translation_package(csv_path: str, manifest_path: str, game_root
     entries = eligible_entries
     if not entries:
         raise RenPyPatchError("Không có dòng nào đủ điều kiện để đưa vào bản Việt hóa (chỉ có dòng xem lại/chưa chứng minh); hãy dịch/duyệt trong bản dịch rồi thử lại. [package has no eligible Ren'Py patchable entries]")
+    early_font_check: dict[str, object] = {}
+    if replacement_font:
+        # 0.1.46: the chosen font is read and checked against the translated text FIRST (one small file), so an unreadable font stops the run at once
+        # and a font that lacks Vietnamese letters is known to need the bundled font before any of the slow archive work starts.
+        import time as _time
+        from vntext.patch_font_preflight import inspect_font, required_characters
+        _started = _time.monotonic()
+        try:
+            _early = inspect_font(Path(replacement_font), required_characters(str(item.get("translation") or "") for item in rows.values() if isinstance(item, dict)))
+        except (OSError, ValueError) as exc:
+            raise RenPyPatchError("Không đọc được phông bạn đã chọn (cần một tệp .ttf hoặc .otf hợp lệ, không quá 16 MB); chưa ghi gì vào game. [" + str(exc) + "]") from None
+        early_font_check = {"missing_count": len(_early["missing"]), "seconds": round(_time.monotonic() - _started, 3), "will_use_bundled_font": bool(_early["missing"])}
     dialogues: list[tuple[dict, str]] = []
     requested_strings: dict[tuple[str, str], str] = {}
     native_ids: set[str] = set()
@@ -706,7 +718,7 @@ def apply_renpy_translation_package(csv_path: str, manifest_path: str, game_root
                     archive = archive_cache[source_path]
                     if archive.container_sha256 != container.get("container_sha256"):
                         raise RenPyPatchError("Ren'Py RPA container precondition drift")
-                    archived = archive.read_member(member_name)
+                    archived = archive.read_member(member_name, defer_proof=True)   # one full-file proof follows the loop (archive_identities)
                     if archived["member_sha256"] != container.get("member_sha256"):
                         raise RenPyPatchError("Ren'Py RPA member precondition drift")
                     source_cache[source_key] = archived["content"] if entry.get("backend") == "renpy_compiled_static" else archived["content"].decode("utf-8")
@@ -971,7 +983,9 @@ def apply_renpy_translation_package(csv_path: str, manifest_path: str, game_root
                 font_evidence["primary_missing"] = primary_missing
                 font_evidence["missing"] = []
                 font_evidence["glyph_status"] = "PASS_WITH_FALLBACK"
-        if glyph_fallback is None and selected_font and font_evidence.get("missing") and prior_overlay not in existing_snapshots:
+        # 0.1.46: a font that lacks Vietnamese letters never stops the patch, also when the game already carries an earlier VNText overlay (its generated
+        # head is replaced as a whole below).  The bundled DejaVu Sans is used only after the cmap check in check_font() proves it covers every letter.
+        if glyph_fallback is None and selected_font and font_evidence.get("missing"):
             missing = font_evidence["missing"]
             fallback_support, fallback_evidence, fallback_snapshots = check_font(bundled)
             if fallback_support and not fallback_evidence.get("missing"):
@@ -984,6 +998,8 @@ def apply_renpy_translation_package(csv_path: str, manifest_path: str, game_root
                 raise RenPyPatchError("Font source changed during patch preparation")
             source_snapshots[path] = digest
         from vntext.renpy_font_inventory import inspect_font_mapping
+        if early_font_check:
+            font_evidence["early_check"] = early_font_check
         font_evidence["mapping_inventory"] = inspect_font_mapping(root, font_translations, source_snapshots, archive_cache)
         from vntext.renpy_asset_scan import font_outcomes, outcome_counts
         font_evidence["font_outcomes"] = font_outcomes(font_evidence["mapping_inventory"]["font_assets"],
@@ -1008,7 +1024,7 @@ def apply_renpy_translation_package(csv_path: str, manifest_path: str, game_root
         if font_support and font is None:
             font_evidence["source_font"] = {"path": "renpy/common/DejaVuSans.ttf", "sha256": font_evidence["sha256"]}
         if font_evidence.get("missing"):
-            raise RenPyPatchError("Selected font lacks translated glyphs: " + ", ".join(font_evidence["missing"][:24]))
+            raise RenPyPatchError("Phông được dùng thiếu một số chữ Việt và VNText không thể thay bằng phông đi kèm một cách an toàn, nên chưa ghi gì vào game; game gốc không bị thay đổi. [Selected font lacks translated glyphs: " + ", ".join(font_evidence["missing"][:24]) + "]")
         if font is not None:
             if not font_support:
                 raise RenPyPatchError("Replacement font cannot be mapped safely")

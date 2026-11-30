@@ -439,11 +439,13 @@ def prepare_font_support(root: Path, snapshots: dict[Path, str], archives: dict[
             return ""
         for name in sorted(archive.members):
             if name.lower().endswith((".ttf", ".otf")) and "tl" not in name.split("/") and archive.member_size(name) <= MAX_GAME_FONT_BYTES:
-                collect_font(name, archive.read_member(name)["content"])
+                collect_font(name, archive.read_member(name, defer_proof=True)["content"])
             if name.lower().endswith(".rpy") and "tl" not in name.split("/"):
                 if archive.member_size(name) > MAX_SCRIPT_BYTES:
                     raise ValueError("Ren'Py font archive source exceeds bounds")
-                consume(archive.read_member(name)["content"])
+                consume(archive.read_member(name, defer_proof=True)["content"])
+        if archive.strict:
+            archive.verify_unchanged()      # one full-file proof for the whole batch of member reads above
         record(path, archive.container_sha256)
     record(font, digest)
     font_name = f"tl/vietnamese/vntext_font_{digest[:16]}{font.suffix.lower()}" if replacement_font else "DejaVuSans.ttf"

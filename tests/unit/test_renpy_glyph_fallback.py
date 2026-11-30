@@ -111,7 +111,8 @@ class PatchWithSymbolTests(unittest.TestCase):
             self.assertNotIn("glyph_fallback", evidence)
             self.assertEqual(evidence["glyph_status"], "PASS")
 
-    def test_missing_letters_are_still_rejected_not_mixed(self):
+    def test_missing_letters_use_the_bundled_font_as_a_whole_not_a_mix_even_over_an_existing_overlay(self):
+        """0.1.46: a selected font without the Vietnamese letters no longer stops the patch (it used to, when the game already carried an overlay)."""
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)
             game, csv, manifest, preferred = self._package(base, [NOTE])
@@ -122,8 +123,12 @@ class PatchWithSymbolTests(unittest.TestCase):
                     destination = game / path.relative_to(base / "out1/COPY_TO_GAME_ROOT")
                     destination.parent.mkdir(parents=True, exist_ok=True)
                     destination.write_bytes(path.read_bytes())
-            with self.assertRaisesRegex(RenPyPatchError, "lacks translated glyphs"):
-                apply_renpy_translation_package(str(csv), str(manifest), str(game), str(base / "out2"), replacement_font=str(preferred))
+            apply_renpy_translation_package(str(csv), str(manifest), str(game), str(base / "out2"), replacement_font=str(preferred))
+            evidence = json.loads((base / "out2/font_preflight.json").read_text(encoding="utf-8"))
+            self.assertEqual(evidence["missing"], [])
+            self.assertEqual(evidence["font_name"], "DejaVu Sans")
+            self.assertEqual(evidence["fallback_from"], "Preferred.ttf")
+            self.assertTrue(evidence["fallback_missing"])
 
 
 if __name__ == "__main__":

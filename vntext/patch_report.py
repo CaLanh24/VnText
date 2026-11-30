@@ -63,7 +63,14 @@ def build_patch_report(patch_out: str | Path, extract_status: str | Path | None 
         number = int(extract.get(key, 0) or 0)
         if number:
             outside_patch[words] = number
+    font_doc = _read_json(out / "font_preflight.json")
+    font_report: dict[str, int] = {}
+    if font_doc.get("fallback_from"):
+        font_report["font_replaced_missing_characters"] = len(font_doc.get("fallback_missing") or [])
+    elif isinstance(font_doc.get("glyph_fallback"), dict):
+        font_report["font_symbols_from_bundled"] = len(font_doc["glyph_fallback"].get("codepoints") or [])
     return {
+        **font_report,
         "schema": 1,
         "patched": patched,
         "patched_failed_readback": failed,
@@ -81,6 +88,11 @@ def format_patch_report_vi(report: dict) -> list[str]:
     lines = [f"Đã Việt hóa: {report.get('patched', 0)} câu."]
     if report.get("repaired_markup"):
         lines.append(f"  Trong đó {report['repaired_markup']} câu được tự sửa lại dấu [ ] / thẻ { '{ }' } cho khớp câu gốc.")
+    if "font_replaced_missing_characters" in report:
+        lines.append("Đã thay phông vì phông bạn chọn thiếu chữ Việt: bản Việt hóa dùng phông DejaVu Sans đi kèm VNText "
+                     f"(đã kiểm phông này có đủ {report['font_replaced_missing_characters']} ký tự mà phông kia thiếu). Phông game không bị sửa.")
+    if "font_symbols_from_bundled" in report:
+        lines.append(f"Phông bạn chọn thiếu {report['font_symbols_from_bundled']} ký hiệu (không phải chữ Việt); các ký hiệu đó lấy từ phông DejaVu Sans đi kèm, chữ vẫn dùng phông của bạn.")
     kept = report.get("kept_english_in_patch") or {}
     if kept:
         lines.append(f"Còn tiếng Anh vì chưa đủ điều kiện ghi vào game: {sum(kept.values())} câu.")

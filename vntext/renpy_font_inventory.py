@@ -89,7 +89,9 @@ def inspect_font_mapping(root, translations, snapshots, archives):
             if suffix not in {".rpy", ".ttf", ".otf"}: continue
             if archive.member_size(name) > (MAX_SCRIPT_BYTES if suffix == ".rpy" else MAX_FONT_BYTES):
                 note({"source": origin, "reason": "ARCHIVE_MEMBER_SIZE_BOUND"}); continue
-            consume(origin, archive.read_member(name)["content"], "scripts" if suffix == ".rpy" else "fonts")
+            consume(origin, archive.read_member(name, defer_proof=True)["content"], "scripts" if suffix == ".rpy" else "fonts")
+        if archive.strict:
+            archive.verify_unchanged()      # one full-file proof for the batch of member reads above
     engine_font = root / "renpy/common/DejaVuSans.ttf"
     if engine_font.is_file() and not engine_font.is_symlink() and engine_font.resolve().is_relative_to(root) and engine_font.stat().st_size <= MAX_FONT_BYTES:
         data = engine_font.read_bytes(); record(engine_font, hashlib.sha256(data).hexdigest())
