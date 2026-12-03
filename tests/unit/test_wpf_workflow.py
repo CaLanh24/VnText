@@ -531,7 +531,7 @@ class WpfWorkflowTests(unittest.TestCase):
             self.assertIn('Property="VerticalAlignment" Value="Center"', block, key)
         self.assertIn('x:Key="CompactOutlineButton"', styles)
         self.assertIn('Property="MinHeight" Value="{StaticResource UiControlHeightCompact}"', styles)
-        self.assertIn('Style="{StaticResource PrimaryButton}" VerticalAlignment="Center" Margin="12,12,0,0" Command="{Binding RunExtractCommand}"', xaml)
+        self.assertIn('x:Name="ExtractRunButton" Style="{StaticResource PrimaryButton}" Margin="4" Command="{Binding RunExtractCommand}"', xaml)
         self.assertNotIn("Height=38", journal)
         self.assertNotIn('Padding="14,7"', image)
         # (2) the Journal toggle/buttons use a theme pair, not the hard-coded light hover
@@ -623,8 +623,7 @@ class WpfWorkflowTests(unittest.TestCase):
         self.assertIn("DisabledForegroundBrush", (ROOT / "wpf_app" / "VNText.Studio.App" / "Themes" / "ControlStyles.xaml").read_text(encoding="utf-8"))
         # (4) the two Lấy text actions share one row and one centre line; the status has its own row
         self.assertNotIn('x:Name="ExtractImageTextButton"', xaml)         # the image workspace lives only in Translate; Extract has one action
-        row = xaml[xaml.index('x:Name="ExtractRunButton"'):xaml.index('x:Name="ExtractRunLabelText"')]
-        self.assertIn('x:Name="ExtractRunButton" Grid.Row="1" Grid.Column="1"', row)
+        self.assertGreater(xaml.index('x:Name="ExtractRunButton"'), xaml.index('x:Name="PageActionFooter"'))   # 0.1.47: the main action lives in the always-visible footer
         self.assertIn('Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"', xaml)
         # (5) readable filter label with the stored value untouched; the Patch picker names its own step
         self.assertIn('public const string ReviewOnly = "review_only";', filters)

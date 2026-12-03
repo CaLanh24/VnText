@@ -172,7 +172,7 @@ public sealed partial class MainViewModel : NotifyBase, IDisposable
         InitializeExtractRuns();
         InitResourceCommands();
         AnalyzeCommand = new RelayCommand(_ => RunAnalyze(), _ => !Busy && !string.IsNullOrWhiteSpace(InputPath) && !string.IsNullOrWhiteSpace(OutputPath));
-        RunExtractCommand = new RelayCommand(_ => RunExtract(), _ => string.IsNullOrEmpty(_gameFolderBoundaryMessage) && (!Busy || _runningTask == "analyze") && !CsvEditorSaving && !CsvEditorDirty);
+        RunExtractCommand = new RelayCommand(_ => RunExtract(), _ => string.IsNullOrEmpty(_gameFolderBoundaryMessage) && (!Busy || _runningTask == "analyze") && !CsvEditorSaving && !CsvEditorDirty && !RenpyToolChecking);
         RunTranslateCommand = new RelayCommand(_ => RunTranslate(), _ => CanStartTranslate());
         ExportCloudRepairPackageCommand = new RelayCommand(_ => ExportCloudRepairPackage(), _ => !Busy && !CsvEditorSaving && !CsvEditorDirty);
         ImportExistingTranslationCommand = new RelayCommand(_ => ImportExistingTranslation(), _ => !Busy && !CsvEditorSaving && !CsvEditorDirty);
@@ -633,7 +633,7 @@ public sealed partial class MainViewModel : NotifyBase, IDisposable
         ? ""
         : string.Equals(_extractStatusInputPath, InputPath, StringComparison.OrdinalIgnoreCase)
             && !string.IsNullOrEmpty(_extractOwnedStatus) ? _extractOwnedStatus
-            : string.IsNullOrWhiteSpace(InputPath) ? "" : RenpyToolNoticeVisible ? "Chưa có công cụ Ren'Py — chỉ xuất để xem" : "Sẵn sàng lấy text";
+            : string.IsNullOrWhiteSpace(InputPath) ? "" : RenpyToolChecking ? "Đang kiểm tra công cụ Ren'Py…" : RenpyToolNoticeVisible ? "Chưa có công cụ Ren'Py — chỉ xuất để xem" : "Sẵn sàng lấy text";
 
     public string LogSubtitle
     {
@@ -814,7 +814,10 @@ public sealed partial class MainViewModel : NotifyBase, IDisposable
                 cancellation.Token);
             if (!cancellation.IsCancellationRequested
                 && ReferenceEquals(Volatile.Read(ref _renpyDetectionCancellation), cancellation))
+            {
+                if (detected) _ = ProbeRenpyToolAsync();      // sets "checking" before the notice can show: never "missing" while unknown
                 RenpySdkOptionsVisible = detected;
+            }
         }
         catch (OperationCanceledException)
         {
@@ -1014,6 +1017,7 @@ public sealed partial class MainViewModel : NotifyBase, IDisposable
         {
             await _worker.StartAsync().ConfigureAwait(true);
             AppendLog("Bộ xử lý nền sẵn sàng.");
+            _ = ProbeRenpyToolAsync();       // 0.1.47: know the tool state at startup, not only after visiting Settings
             if (WorkerPaths.IsReleaseLayout() && !File.Exists(Path.Combine(WorkerPaths.AppDataRoot(), "resource-status.json")))
                 SelectedTab = WorkflowTabs.Settings;
         }

@@ -149,7 +149,6 @@
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource SourceIconGeometry}" Style="{StaticResource NavVectorIconStyle}" Width="18" Height="18" Margin="1,0,12,0" />
                             <TextBlock Text="Lấy text" />
-                            <TextBlock Text="{Binding StepMark1}" FontWeight="Bold" Margin="8,0,0,0" />
                         </StackPanel>
                     </Button>
 
@@ -164,7 +163,6 @@
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource TranslateIconGeometry}" Style="{StaticResource NavVectorIconStyle}" Width="18" Height="18" Margin="1,0,12,0" />
                             <TextBlock Text="Dịch tự động" />
-                            <TextBlock Text="{Binding StepMark2}" FontWeight="Bold" Margin="8,0,0,0" />
                         </StackPanel>
                     </Button>
 
@@ -193,7 +191,6 @@
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource CsvIconGeometry}" Style="{StaticResource NavVectorIconStyle}" Width="18" Height="18" Margin="1,0,12,0" />
                             <TextBlock Text="Sửa bản dịch" />
-                            <TextBlock Text="{Binding StepMark3}" FontWeight="Bold" Margin="8,0,0,0" />
                         </StackPanel>
                     </Button>
 
@@ -208,7 +205,6 @@
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource PatchIconGeometry}" Style="{StaticResource NavVectorIconStyle}" Width="18" Height="18" Margin="1,0,12,0" />
                             <TextBlock Text="Tạo bản Việt hóa" />
-                            <TextBlock Text="{Binding StepMark4}" FontWeight="Bold" Margin="8,0,0,0" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -278,6 +274,33 @@
 
         <Grid Grid.Row="1">
         <!-- Design QA: the outer rail belongs to the workspace edge, not to the card gutter: the viewer reaches the window edge (-32 = the page inset's right side) and its padding gives the content the same gutter back. -->
+        <DockPanel>
+        <!-- 0.1.47: the page's main action never hides below the fold; the page and its log scroll on their own above it. -->
+        <Border x:Name="PageActionFooter" DockPanel.Dock="Bottom" Margin="0,10,10,0" Padding="14,8" CornerRadius="16" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                Visibility="{Binding PageFooterVisible, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <StackPanel x:Name="ExtractFooter" Visibility="{Binding SelectedTab, Converter={StaticResource TabVis}, ConverterParameter=extract}">
+                    <WrapPanel HorizontalAlignment="Right">
+                        <Button x:Name="RenpyToolInstallButton" Content="Chuẩn bị công cụ Ren'Py" Style="{StaticResource PrimaryButton}" Command="{Binding DownloadRenpySdkCommand}" Margin="4" Visibility="{Binding RenpyToolNoticeVisible, Converter={StaticResource BoolToVis}}" />
+                        <Button x:Name="RenpyToolChooseButton" Content="Chọn công cụ đã có" Style="{StaticResource OutlineButton}" Command="{Binding ChooseRenpySdkCommand}" Margin="4" Visibility="{Binding RenpyToolNoticeVisible, Converter={StaticResource BoolToVis}}" />
+                        <Button x:Name="ExtractRescueButton" Content="Xuất danh sách câu để xem" Style="{StaticResource OutlineButton}" Command="{Binding RunExtractCommand}" Margin="4" Visibility="{Binding RenpyToolNoticeVisible, Converter={StaticResource BoolToVis}}" />
+                        <Button x:Name="ExtractRunButton" Style="{StaticResource PrimaryButton}" Margin="4" Command="{Binding RunExtractCommand}" Visibility="{Binding ExtractRunPrimaryVisible, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource ScanIconGeometry}" Style="{StaticResource VectorIconStyle}" Stroke="White" Width="16" Height="16" Margin="0,0,8,0" />
+                                <TextBlock x:Name="ExtractRunLabelText" Text="{Binding ExtractRunLabel, Converter={StaticResource UiTextDynamic}}" Foreground="White" />
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+                    <TextBlock x:Name="ExtractRescueNote" Text="“Xuất danh sách câu để xem”: tệp này chưa dùng để dịch hoặc tạo bản Việt hóa." HorizontalAlignment="Right" TextWrapping="Wrap" Margin="4,0" FontSize="{StaticResource UiCaptionSize}" Foreground="{DynamicResource MutedBrush}" Visibility="{Binding RenpyToolNoticeVisible, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+                <WrapPanel x:Name="PatchFooter" HorizontalAlignment="Right" Visibility="{Binding SelectedTab, Converter={StaticResource TabVis}, ConverterParameter=patch}">
+                    <Button x:Name="PatchInstallButton" Content="Cài trong VNText" Style="{StaticResource PrimaryButton}" Command="{Binding InstallDeliveredPatchCommand}" Margin="4" Visibility="{Binding PatchDeliveryReady, Converter={StaticResource BoolToVis}}" />
+                    <Button x:Name="PatchOpenFolderButton" Content="Mở thư mục bản Việt hóa" Style="{StaticResource OutlineButton}" Command="{Binding OpenDeliveredPatchCommand}" Margin="4" Visibility="{Binding PatchDeliveryReady, Converter={StaticResource BoolToVis}}" />
+                    <Button x:Name="PatchRebuildButton" Content="Tạo lại gói" Style="{StaticResource OutlineButton}" Command="{Binding RunPatchCommand}" Margin="4" Visibility="{Binding PatchDeliveryReady, Converter={StaticResource BoolToVis}}" />
+                    <Button x:Name="PatchBuildButton" Content="Tạo bản Việt hóa" Style="{StaticResource PrimaryButton}" Command="{Binding RunPatchCommand}" Margin="4" Visibility="{Binding PatchDeliveryReady, Converter={StaticResource InvBoolToVis}}" />
+                </WrapPanel>
+            </Grid>
+        </Border>
         <ScrollViewer x:Name="PageScrollViewer" Margin="0,0,-32,0" Padding="0,0,32,0"
                       Style="{StaticResource OverlayAutoHideScrollViewer}"
                       VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -501,21 +524,9 @@
                                         </StackPanel>
                                         <TextBlock Text="{Binding ExtractProgressEta, Converter={StaticResource UiTextFormatLabel}, ConverterParameter='Ước tính còn: {0}'}" FontSize="{StaticResource UiCaptionSize}" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0" Visibility="{Binding ExtractProgressHasEta, Converter={StaticResource BoolToVis}}" />
                                     </StackPanel>
-                                    <Border x:Name="RenpyToolNotice" Grid.Row="1" Grid.Column="0" Style="{StaticResource SubtlePanelBorder}" Padding="12,8" Margin="0,12,0,0" Visibility="{Binding RenpyToolNoticeVisible, Converter={StaticResource BoolToVis}}">
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding RenpyToolNoticeText, Converter={StaticResource UiTextDynamic}}" TextWrapping="Wrap" FontSize="{StaticResource UiCaptionSize}" Foreground="{DynamicResource InkBrush}" />
-                                            <WrapPanel Margin="0,8,0,0">
-                                                <Button x:Name="RenpyToolInstallButton" Content="Cài công cụ Ren'Py" Style="{StaticResource OutlineButton}" Command="{Binding DownloadRenpySdkCommand}" Margin="0,0,8,0" />
-                                                <Button x:Name="RenpyToolChooseButton" Content="Chọn công cụ đã có" Style="{StaticResource OutlineButton}" Command="{Binding ChooseRenpySdkCommand}" />
-                                            </WrapPanel>
-                                        </StackPanel>
+                                    <Border x:Name="RenpyToolNotice" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource SubtlePanelBorder}" Padding="12,8" Margin="0,12,0,0" Visibility="{Binding RenpyToolNoticeVisible, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="{Binding RenpyToolNoticeText, Converter={StaticResource UiTextDynamic}}" TextWrapping="Wrap" FontSize="{StaticResource UiCaptionSize}" Foreground="{DynamicResource InkBrush}" />
                                     </Border>
-                                    <Button x:Name="ExtractRunButton" Grid.Row="1" Grid.Column="1" Style="{StaticResource PrimaryButton}" VerticalAlignment="Center" Margin="12,12,0,0" Command="{Binding RunExtractCommand}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <Path Data="{StaticResource ScanIconGeometry}" Style="{StaticResource VectorIconStyle}" Stroke="White" Width="16" Height="16" Margin="0,0,8,0" />
-                                            <TextBlock x:Name="ExtractRunLabelText" Text="{Binding ExtractRunLabel, Converter={StaticResource UiTextDynamic}}" Foreground="White" />
-                                        </StackPanel>
-                                    </Button>
                                 </Grid>
                             </Grid>
                         </Border>
@@ -525,26 +536,27 @@
                             <Grid>
                                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                                 <Grid>
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock x:Name="ExtractLogHeading" Text="{Binding ExtractLogTitle}" FontSize="{StaticResource UiSectionTitleSize}" FontWeight="Bold" Foreground="{DynamicResource InkBrush}" />
                                         <TextBlock Text="{Binding ExtractLogSummary}" FontSize="{StaticResource UiCaptionSize}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="12,0,0,0" />
                                     </StackPanel>
-                                    <ComboBox x:Name="ExtractRunSelector" Grid.Column="1" MinWidth="190" Margin="12,0,8,0" ItemsSource="{Binding ExtractRuns}" SelectedItem="{Binding SelectedExtractRun, Mode=TwoWay}"
+                                    <ComboBox x:Name="ExtractRunSelector" Grid.Column="1" MinWidth="190" Margin="12,0,0,0" ItemsSource="{Binding ExtractRuns}" SelectedItem="{Binding SelectedExtractRun, Mode=TwoWay}"
                                               DisplayMemberPath="Title" Style="{StaticResource SettingsPreferenceCombo}" AutomationProperties.Name="Lần lấy text"
                                               Visibility="{Binding ExtractRunSelectorVisible, Converter={StaticResource BoolToVis}}" />
-                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
-                                        <Button x:Name="ExtractLogCopyButton" Content="Chép nhật ký" Style="{StaticResource OutlineButton}" Command="{Binding CopyExtractLogCommand}" />
-                                        <Button x:Name="BugReportButton" Content="Tạo gói báo lỗi" Margin="8,0,0,0" Style="{StaticResource OutlineButton}" Command="{Binding CreateBugReportCommand}"
+                                    <WrapPanel x:Name="ExtractLogToolbar" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,10,0,0">
+                                        <Button x:Name="ExtractLogCopyButton" Content="Chép nhật ký" Margin="0,0,8,8" Style="{StaticResource OutlineButton}" Command="{Binding CopyExtractLogCommand}" />
+                                        <Button x:Name="BugReportButton" Content="Tạo gói báo lỗi" Margin="0,0,8,8" Style="{StaticResource OutlineButton}" Command="{Binding CreateBugReportCommand}"
                                                 ToolTip="Tạo tệp zip ẩn danh (cấu trúc, kích thước, thời gian; không có nội dung hay tên tệp game) để gửi khi gặp lỗi. Không tự gửi đi đâu." />
-                                        <Button x:Name="OpenBugReportFolderButton" Content="Mở thư mục chứa gói" Margin="8,0,0,0" Style="{StaticResource OutlineButton}" Command="{Binding OpenBugReportFolderCommand}"
+                                        <Button x:Name="OpenBugReportFolderButton" Content="Mở thư mục chứa gói" Margin="0,0,8,8" Style="{StaticResource OutlineButton}" Command="{Binding OpenBugReportFolderCommand}"
                                                 ToolTip="Mở thư mục có tệp zip báo lỗi đã tạo, để đưa đường dẫn hoặc tệp cho người hỗ trợ." />
-                                        <Button x:Name="ReportGameErrorButton" Content="Báo lỗi game" Margin="8,0,0,0" Style="{StaticResource OutlineButton}" Command="{Binding ReportGameErrorCommand}"
+                                        <Button x:Name="ReportGameErrorButton" Content="Báo lỗi game" Margin="0,0,8,8" Style="{StaticResource OutlineButton}" Command="{Binding ReportGameErrorCommand}"
                                                 ToolTip="Đọc traceback.txt do game ghi (khi game báo lỗi), tìm dòng bản dịch gây lỗi và tạo gói báo lỗi ẩn danh. Có thể gỡ dòng gây lỗi khỏi game." />
-                                        <Button x:Name="SendBugReportButton" Content="Gửi báo lỗi" Margin="8,0,0,0" Style="{StaticResource OutlineButton}" Command="{Binding SendBugReportCommand}"
+                                        <Button x:Name="SendBugReportButton" Content="Gửi báo lỗi" Margin="0,0,8,8" Style="{StaticResource OutlineButton}" Command="{Binding SendBugReportCommand}"
                                                 Visibility="{Binding ReportSendAvailable, Converter={StaticResource BoolToVis}}"
                                                 ToolTip="Tạo gói báo lỗi ẩn danh, cho bạn xem trước, và chỉ gửi tới nhà phát triển khi bạn đồng ý." />
-                                    </StackPanel>
+                                    </WrapPanel>
                                 </Grid>
                                 <Border Grid.Row="1" Style="{StaticResource LogPanelBorderStyle}" Height="260" Margin="0,16,0,0">
                                     <ListBox x:Name="ExtractLogList" ItemsSource="{Binding ExtractLogShown}" ItemTemplate="{StaticResource JournalLineTemplate}"
@@ -910,7 +922,7 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <Expander x:Name="PatchAdvancedExpander" Grid.ColumnSpan="2" Header="Tùy chọn nâng cao (font chữ, cỡ chữ, ảnh)" IsExpanded="False" Margin="0,0,0,12" AutomationProperties.Name="Tùy chọn nâng cao">
+                                    <Expander x:Name="PatchAdvancedExpander" Style="{StaticResource ThemedExpander}" Grid.ColumnSpan="2" Header="Tùy chọn nâng cao (font chữ, cỡ chữ, ảnh)" IsExpanded="False" Margin="0,0,0,12" AutomationProperties.Name="Tùy chọn nâng cao">
 <StackPanel>
 <Border x:Name="PatchFontGroup" Style="{StaticResource SubtlePanelBorder}" Padding="14,10" Margin="0,0,0,12">
                                         <StackPanel>
@@ -948,7 +960,6 @@
                                     </Border>
                                     </StackPanel>
 </Expander>
-                                    <Button x:Name="PatchBuildButton" Grid.Row="1" Grid.Column="1" Content="Tạo bản Việt hóa" Style="{StaticResource PrimaryButton}" Command="{Binding RunPatchCommand}" />
                                 </Grid>
 
                                 <Border x:Name="PatchDeliveryInstructionsPanel" Grid.Row="4" Style="{StaticResource SubtlePanelBorder}" Margin="0,24,0,0"
@@ -957,10 +968,6 @@
                                         <TextBlock x:Name="PatchBuiltNotInstalledText" Text="Đã tạo gói, chưa cài vào game." FontSize="{StaticResource UiBodySize}" FontWeight="Bold" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" Margin="0,0,0,4" />
                                         <TextBlock Text="{Binding PatchDeliveryLabel, Converter={StaticResource UiTextDynamic}}" FontSize="{StaticResource UiBodySize}" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
                                         <TextBlock Text="{Binding PatchInstallInstructions, Converter={StaticResource UiTextDynamic}}" FontSize="{StaticResource UiBodySize}" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0" TextWrapping="Wrap" />
-                                        <WrapPanel Margin="0,12,0,0">
-                                            <Button x:Name="PatchInstallButton" Content="Cài trong VNText" Style="{StaticResource PrimaryButton}" Command="{Binding InstallDeliveredPatchCommand}" Margin="0,0,10,0" />
-                                            <Button x:Name="PatchOpenFolderButton" Content="Mở thư mục bản Việt hóa" Style="{StaticResource OutlineButton}" Command="{Binding OpenDeliveredPatchCommand}" />
-                                        </WrapPanel>
                                     </StackPanel>
                                 </Border>
                             </Grid>
@@ -1497,6 +1504,7 @@
                 </Grid>
                             </StackPanel>
 </ScrollViewer>
+        </DockPanel>
 
                     <!-- CSV editor: outside PageScrollViewer so DataGrid virtualization works -->
                     <Grid Visibility="{Binding SelectedTab, Converter={StaticResource TabVis}, ConverterParameter=editcsv}">

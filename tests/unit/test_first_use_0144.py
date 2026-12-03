@@ -15,20 +15,21 @@ class FirstUseFlow(unittest.TestCase):
         xaml = read("MainWindow.xaml")
         self.assertIn('x:Name="ExtractRunLabelText" Text="{Binding ExtractRunLabel,', xaml)
         vm = read("ViewModels/MainViewModel.FirstUse.cs")
-        self.assertIn('"Chọn thư mục game" : RenpyToolNoticeVisible ? "Chỉ xuất để xem" : "Lấy text"', vm)
+        self.assertIn('"Chọn thư mục game" : RenpyToolChecking ? "Đang kiểm tra công cụ…" : "Lấy text"', vm)
         workflow = read("ViewModels/MainViewModel.Workflow.cs")
         self.assertRegex(workflow, r"string\.IsNullOrWhiteSpace\(InputPath\)\)\s*\{[^}]*ChooseInput\(\)")
 
     def test_p1b_missing_renpy_tool_is_announced_before_extracting_with_both_actions(self):
         xaml = read("MainWindow.xaml")
-        block = xaml[xaml.index('x:Name="RenpyToolNotice"'):xaml.index('x:Name="ExtractRunButton"')]
+        self.assertIn('x:Name="RenpyToolNotice"', xaml)
+        block = xaml[xaml.index('x:Name="ExtractFooter"'):xaml.index('x:Name="PatchFooter"')]
         self.assertIn("RenpyToolNoticeVisible", block)
         self.assertIn("DownloadRenpySdkCommand", block)
         self.assertIn("ChooseRenpySdkCommand", block)
-        self.assertIn("Cài công cụ Ren'Py", block)
+        self.assertIn("Chuẩn bị công cụ Ren'Py", block)
         self.assertIn("Chọn công cụ đã có", block)
         vm = read("ViewModels/MainViewModel.FirstUse.cs")
-        self.assertIn("chỉ xuất được các dòng để xem", vm)
+        self.assertIn("tệp này chưa dùng để dịch hoặc tạo bản Việt hóa", xaml)     # 0.1.47: the rescue export says so beside its button
         self.assertIn("RenpySdkOptionsVisible && !_renpyToolReady", vm)
 
     def test_p2a_finished_steps_use_a_toast_not_a_covering_dialog(self):
@@ -56,7 +57,7 @@ class FirstUseFlow(unittest.TestCase):
 
     def test_new_strings_have_english_values(self):
         ui = read("Services/UiText.cs")
-        for key in ("Chọn thư mục game", "Cài công cụ Ren'Py", "Chọn công cụ đã có", "Đã tạo gói, chưa cài vào game.", "Đang nạp bộ dịch…"):
+        for key in ("Chọn thư mục game", "Chuẩn bị công cụ Ren'Py", "Chọn công cụ đã có", "Đã tạo gói, chưa cài vào game.", "Đang nạp bộ dịch…"):
             self.assertRegex(ui, r'\["' + re.escape(key) + r'"\]\s*=\s*"')
 
 

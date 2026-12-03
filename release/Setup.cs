@@ -649,7 +649,7 @@ public static class Setup
             resStatus.Left = 24; resStatus.Top = 40; resStatus.Width = 580; resStatus.Height = 44;
             resBar.Left = 24; resBar.Top = 96; resBar.Width = 580; resBar.Height = 22; resBar.Minimum = 0; resBar.Maximum = 100;
             resItem.Left = 24; resItem.Top = 130; resItem.Width = 580; resItem.Height = 22;
-            resDetail.Left = 24; resDetail.Top = 164; resDetail.Width = 580; resDetail.Height = 150;
+            resDetail.Left = 24; resDetail.Top = 164; resDetail.Width = 580; resDetail.Height = 180;
             p5.Controls.Add(resStatus);
             p5.Controls.Add(resBar);
             p5.Controls.Add(resItem);
@@ -657,7 +657,7 @@ public static class Setup
 
             var p6 = NewPage(6);
             doneText.Left = 24; doneText.Top = 28; doneText.Width = 580; doneText.Height = 66;
-            doneNotes.Left = 24; doneNotes.Top = 150; doneNotes.Width = 580; doneNotes.Height = 120;
+            doneNotes.Left = 24; doneNotes.Top = 150; doneNotes.Width = 580; doneNotes.Height = 170;
             launch.Left = 24; launch.Top = 110; launch.Width = 580; launch.Checked = true;
             launch.Text = T("Mở VNText Studio", "Launch VNText Studio");
             p6.Controls.Add(doneText);
@@ -838,7 +838,7 @@ public static class Setup
 
         private void ShowResourceProgress(long done, long total, string step, string item)
         {
-            if (step != null && step.StartsWith("Tải Ren'Py SDK", StringComparison.Ordinal))
+            if (step != null && step.StartsWith("Tải công cụ", StringComparison.Ordinal))
             {
                 resStatus.Text = T("Đang tải Ren'Py SDK 8.5.3", "Downloading Ren'Py SDK 8.5.3");
                 if (total > 0)
@@ -852,6 +852,18 @@ public static class Setup
             }
             resStatus.Text = T("Đang kiểm tra các tài nguyên cần thiết…", "Checking the required resources…");
             resItem.Text = ResourceItemName(item);
+        }
+
+        /// <summary>0.1.47: names every missing component AND what the person cannot do without it (the worker reports "id: reason" lines).</summary>
+        private string MissingFeatures(string failure)
+        {
+            var lines = new List<string>();
+            var text = failure ?? "";
+            var any = text.Contains("model:") || text.Contains("renpy:") || text.Contains("ocr:");
+            if (!any || text.Contains("model:")) lines.Add(T("• Mô hình dịch → chưa dịch tự động được.", "• Translation model → automatic translation is not available."));
+            if (!any || text.Contains("renpy:")) lines.Add(T("• Công cụ Ren'Py 8.5.3 → game Ren'Py chưa lấy đủ text và chưa tạo được bản Việt hóa.", "• Ren'Py tool 8.5.3 → Ren'Py games cannot be fully extracted or patched."));
+            if (!any || text.Contains("ocr:")) lines.Add(T("• OCR của Windows → chưa dịch được chữ trong ảnh.", "• Windows OCR → text inside images cannot be translated."));
+            return String.Join(Environment.NewLine, lines.ToArray());
         }
 
         /// <summary>The real resource step: a failed, cancelled or offline run never says "ready"; the person can retry or skip and finish.</summary>
@@ -895,9 +907,10 @@ public static class Setup
             resBar.Value = 0;
             resStatus.Text = T("Tài nguyên chưa sẵn sàng", "Resources are not ready");
             resItem.Text = "";
-            resDetail.Text = resourceFailure + Environment.NewLine + Environment.NewLine
-                + T("Kiểm tra kết nối mạng rồi nhấn Thử lại, hoặc nhấn Bỏ qua để hoàn tất cài đặt và chuẩn bị sau trong Cài đặt › Dữ liệu.",
-                    "Check your network connection and click Retry, or click Skip to finish the installation and prepare them later in Settings › Data.");
+            resDetail.Text = T("Còn thiếu:", "Still missing:") + Environment.NewLine + MissingFeatures(resourceFailure) + Environment.NewLine
+                + T("Kiểm tra mạng rồi nhấn Thử lại, hoặc Bỏ qua để cài ở trạng thái giới hạn (chuẩn bị sau ở Cài đặt › Dữ liệu).",
+                    "Check the network and click Retry, or Skip to finish with limited features (prepare later in Settings › Data).")
+                + Environment.NewLine + T("Chi tiết: ", "Details: ") + (resourceFailure.Length > 160 ? resourceFailure.Substring(0, 160) + "…" : resourceFailure);
             next.Text = T("Thử lại", "Retry");
             next.Enabled = true;
             cancel.Text = T("Bỏ qua", "Skip");
@@ -909,7 +922,7 @@ public static class Setup
             var notes = new List<string>(shortcutNotes);
             notes.Insert(0, resourcesReady
                 ? T("Tài nguyên cần thiết đã sẵn sàng.", "The required resources are ready.")
-                : T("Tài nguyên chưa sẵn sàng: ", "Resources are not ready: ") + (resourceFailure ?? "")
+                : T("Đã cài ở trạng thái GIỚI HẠN, còn thiếu:", "Installed with LIMITED features; still missing:") + Environment.NewLine + MissingFeatures(resourceFailure)
                     + Environment.NewLine + T("Mở VNText Studio › Cài đặt › Dữ liệu để chuẩn bị lại.", "Open VNText Studio › Settings › Data to prepare them again."));
             doneText.Text = String.Format(T("VNText Studio đã được cài vào:\n{0}\n\nNhấn Hoàn tất để thoát Setup.", "VNText Studio was installed to:\n{0}\n\nClick Finish to exit Setup."), root);
             doneNotes.Text = String.Join(Environment.NewLine, notes.ToArray());

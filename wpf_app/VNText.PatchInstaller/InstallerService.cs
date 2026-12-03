@@ -735,9 +735,13 @@ public sealed partial class InstallerService
         if (!Directory.Exists(root)) throw new InvalidOperationException("Thư mục game không tồn tại.");
         if (LoadManifest().Engine == "renpy")
         {
-            if (!Directory.Exists(Path.Combine(root, "game")) || !Directory.Exists(Path.Combine(root, "renpy")) || !Directory.Exists(Path.Combine(root, "lib"))
-                || !Directory.EnumerateFiles(root, "*.exe").Any())
-                throw new InvalidOperationException("Sai thư mục game Ren'Py.");
+            var missing = new List<string>();
+            foreach (var folder in new[] { "game", "renpy", "lib" })
+                if (!Directory.Exists(Path.Combine(root, folder))) missing.Add("thư mục " + folder);
+            if (!Directory.EnumerateFiles(root, "*.exe").Any()) missing.Add("tệp .exe của game");
+            if (missing.Count > 0)
+                throw new InvalidOperationException("Sai thư mục game Ren'Py: thiếu " + string.Join(", ", missing)
+                    + ". Hãy chọn lại thư mục gốc của game (thư mục có tệp .exe nằm cùng các thư mục game, renpy, lib).");
             return root;
         }
         if (!Directory.EnumerateDirectories(root, "*_Data", SearchOption.TopDirectoryOnly).Any())

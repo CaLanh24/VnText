@@ -17,7 +17,8 @@ internal sealed class PatchInstallDialog
     private readonly InstallerService _service;
     private readonly Func<bool> _revisionValid;
     private readonly TextBox _target;
-    private readonly TextBlock _status;
+    private readonly TextBlock _status, _summary;
+    private readonly int _fileCount;
     private readonly Button _install, _restore, _clean, _browse;
     private readonly ProgressBar _progress;
     private readonly Queue<string> _log = new();
@@ -36,7 +37,8 @@ internal sealed class PatchInstallDialog
             ? "Font đủ ký tự bản dịch. Chỉ áp dụng cho các kiểu chữ tĩnh đã nhận diện; chưa chứng minh hiển thị trong game."
             : "Chưa xác minh được font của game. Cài bản Việt hóa chưa bảo đảm chữ Việt hiển thị đúng.");
         var stack = new StackPanel();
-        stack.Children.Add(new TextBlock { Text = UiText.TranslateDynamic(UiText.Msg("Số tệp sẽ cài: {0}. Bản gốc được sao lưu.", manifest.Files.Count)), Margin = new Thickness(0,12,0,8), TextWrapping = TextWrapping.Wrap });
+        _fileCount = manifest.Files.Count;
+        _summary = new TextBlock { Margin = new Thickness(0,12,0,8), TextWrapping = TextWrapping.Wrap }; stack.Children.Add(_summary);
         stack.Children.Add(new TextBlock { Text = _fontState, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,0,0,12) });
         var fontLines = AssetInventoryPresentation.FromPatch(manifest.FontPreflight);
         if (fontLines.Count > 0)
@@ -53,8 +55,13 @@ internal sealed class PatchInstallDialog
         _browse.SetResourceReference(FrameworkElement.StyleProperty, "OutlineButton"); stack.Children.Add(_browse);
         _status = new TextBlock { TextWrapping = TextWrapping.Wrap, MaxHeight = 120, TextTrimming = TextTrimming.CharacterEllipsis }; stack.Children.Add(_status);
         _progress = new ProgressBar { Height = 4, IsIndeterminate = true, Visibility = Visibility.Collapsed, Margin = new Thickness(0,8,0,8) }; stack.Children.Add(_progress);
+        // 0.1.47: going back to the very first original is a rarer, wider action: it sits apart from the footer with its effect written next to it.
+        var cleanNote = new TextBlock { Text = UiText.Translate("“Về bản gốc sạch” gỡ mọi lớp Việt hóa VNText, kể cả các lần cài trước, về trạng thái đầu tiên được ghi nhận. “Gỡ và hoàn nguyên” chỉ trả lại các tệp mà lần cài này đã thay."), TextWrapping = TextWrapping.Wrap, FontSize = 12, Margin = new Thickness(0,12,0,6) };
+        cleanNote.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush"); stack.Children.Add(cleanNote);
+        _clean = new Button { Content = UiText.Translate("Về bản gốc sạch"), HorizontalAlignment = HorizontalAlignment.Left };
+        _clean.SetResourceReference(FrameworkElement.StyleProperty, "CompactOutlineButton"); stack.Children.Add(_clean);
+        _clean.Click += (_, _) => _ = Run(Operation.CleanOriginal);
         _window = new AppDialogWindow(Application.Current.MainWindow, "Cài trong VNText", stack, width: 720);
-        _clean = _window.AddButton("Về bản gốc sạch", () => _ = Run(Operation.CleanOriginal), closeOnClick: false);
         _restore = _window.AddButton("Gỡ và hoàn nguyên", () => _ = Run(Operation.Restore), closeOnClick: false);
         _install = _window.AddButton("Cài bản Việt hóa", () => _ = Run(Operation.Install), primary: true, closeOnClick: false);
         _browse.Click += (_, _) => { var picker = new Microsoft.Win32.OpenFolderDialog { Title = UiText.Translate("Chọn thư mục game") }; if (picker.ShowDialog(_window) == true) _target.Text = picker.FolderName; Refresh(); };
@@ -66,6 +73,10 @@ internal sealed class PatchInstallDialog
 
     private void Refresh()
     {
+        // The headline states what is true now: how many files an install would write, or that they are installed and checked.
+        _summary.Text = File.Exists(_service.StatePath)
+            ? UiText.Translate("Đã cài và kiểm tra tệp.")
+            : UiText.TranslateDynamic(UiText.Msg("Số tệp sẽ cài: {0}. Bản gốc được sao lưu.", _fileCount));
         try
         {
             if (InstallerService.HasPendingInstall(_target.Text))

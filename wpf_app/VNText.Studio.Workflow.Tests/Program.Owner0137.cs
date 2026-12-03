@@ -146,7 +146,7 @@ internal static partial class Program
         AssertEqual("✓", vm.StepMark4);
         var xaml = MainWindowXaml();
         foreach (var n in new[] { "StepMark1", "StepMark2", "StepMark3", "StepMark4" })
-            Require(xaml.Contains("{Binding " + n + "}", StringComparison.Ordinal), n + " is shown in the sidebar");
+            Require(!xaml.Contains("{Binding " + n + "}", StringComparison.Ordinal), n + " is not shown in the sidebar (0.1.47: no check marks; each page shows its own progress)");
         Require(xaml.Contains("x:Name=\"NextStepButton\"", StringComparison.Ordinal), "the page header has the next-step button");
     }
 
@@ -159,7 +159,8 @@ internal static partial class Program
         var to = xaml.IndexOf("</Expander>", from, StringComparison.Ordinal);
         var inside = xaml[from..to];
         Require(inside.Contains("x:Name=\"PatchFontGroup\"", StringComparison.Ordinal) && inside.Contains("x:Name=\"PatchImageGroup\"", StringComparison.Ordinal), "font, font size and images sit inside it");
-        Require(xaml.IndexOf("x:Name=\"PatchBuildButton\"", StringComparison.Ordinal) > to, "the main button stays outside the fold");
+        var build = xaml.IndexOf("x:Name=\"PatchBuildButton\"", StringComparison.Ordinal);
+        Require((build < from || build > to) && xaml.IndexOf("x:Name=\"PageActionFooter\"", StringComparison.Ordinal) < build, "the main button stays outside the fold, in the always-visible footer");
         var menu = xaml[xaml.IndexOf("x:Name=\"CsvActionsButton\"", StringComparison.Ordinal)..];
         menu = menu[..menu.IndexOf("</ContextMenu>", StringComparison.Ordinal)];
         foreach (var item in new[] { "Chọn đang lọc", "Chọn chưa dịch", "Chọn cần xem lại", "Chọn dòng có thể dịch", "Bỏ chọn", "Xóa đã chọn" })

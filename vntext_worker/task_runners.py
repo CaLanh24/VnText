@@ -519,7 +519,7 @@ def run_patch_worker(
                     return
                 payload = dict(payload)
                 payload.update(patch_payload_path=str(executable),
-                    patch_install_instructions='Mở VNText-VietHoa.exe, chọn thư mục game để cài hoặc gỡ bản Việt hóa.',
+                    patch_install_instructions='Bấm “Cài trong VNText” để cài vào game. Muốn cài ở máy khác thì chép VNText-VietHoa.exe sang đó rồi mở.',
                     summary=f'Đã tạo installer Việt hóa: {executable}. Mở tệp này để cài hoặc gỡ bản Việt hóa.')
             complete(payload)
         run_patch_task(

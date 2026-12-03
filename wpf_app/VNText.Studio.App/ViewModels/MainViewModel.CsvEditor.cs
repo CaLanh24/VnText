@@ -185,7 +185,9 @@ public sealed partial class MainViewModel
     public double PageHeaderMinHeight => 58;
     // The row floor is paid for by whitespace UNDER the card (the page inset's 30 DIP bottom), not by moving the header: at a compact CSV the card runs closer to the window bottom.
     public Thickness WorkspaceInset => PageHeaderCompact ? new Thickness(24, 0, 32, 6) : new Thickness(24, 0, 32, 30);
-    internal void RaisePageHeaderForTab() { Raise(nameof(PageHeaderMargin)); Raise(nameof(PageHeaderMinHeight)); Raise(nameof(WorkspaceInset)); }
+    internal void RaisePageHeaderForTab() { Raise(nameof(PageHeaderMargin)); Raise(nameof(PageHeaderMinHeight)); Raise(nameof(WorkspaceInset)); Raise(nameof(PageFooterVisible)); }
+    /// <summary>0.1.47: only the two pages whose main action must stay on screen have the footer.</summary>
+    public bool PageFooterVisible => SelectedTab is WorkflowTabs.Extract or WorkflowTabs.Patch;
     public Thickness CsvCardPadding => CsvCompact ? new Thickness(24, 2, 24, 2) : new Thickness(24, 20, 24, 20);
     public double CsvFileIconSize => CsvCompact ? 26 : 34;
     public double CsvRowMinHeight => CsvCompact ? 26 : 32;

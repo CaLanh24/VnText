@@ -1430,6 +1430,58 @@
 
     <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource GuiOutlineButtonStyle}" />
 
+    <!-- 0.1.47: the stock Aero expander keeps a black text and black/white chevron, invisible on the dark theme. -->
+    <Style x:Key="ThemedExpander" TargetType="Expander">
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Expander">
+                    <DockPanel>
+                        <ToggleButton x:Name="Header" DockPanel.Dock="Top" Foreground="{TemplateBinding Foreground}" Cursor="Hand" HorizontalContentAlignment="Left"
+                                      IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" Content="{TemplateBinding Header}"
+                                      AutomationProperties.Name="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}" FocusVisualStyle="{x:Null}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Surface" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent" Background="Transparent" Padding="8,6">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border x:Name="Disc" Width="20" Height="20" CornerRadius="10" BorderThickness="1.5" BorderBrush="{DynamicResource InkBrush}" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                <Path x:Name="Chevron" Data="M 0,0 L 4,4 L 8,0" Stroke="{DynamicResource InkBrush}" StrokeThickness="1.8" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{DynamicResource InkBrush}" RecognizesAccessKey="True" />
+                                        </StackPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Chevron" Property="Data" Value="M 0,4 L 4,0 L 8,4" />
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Surface" Property="Background" Value="{DynamicResource HoverSurfaceBrush}" />
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter TargetName="Surface" Property="Opacity" Value="0.75" />
+                                        </Trigger>
+                                        <Trigger Property="IsKeyboardFocused" Value="True">
+                                            <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource BlueBrush}" />
+                                        </Trigger>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter TargetName="Surface" Property="Opacity" Value="0.5" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter x:Name="ExpandSite" DockPanel.Dock="Bottom" Visibility="Collapsed" Margin="0,8,0,0" />
+                    </DockPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="OutlineButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}" />
 
     <!-- Compact size (30 DIP) for dense rows; standard (36 DIP) is the default of Primary/Secondary/Outline. -->
