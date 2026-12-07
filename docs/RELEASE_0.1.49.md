@@ -22,3 +22,6 @@ Extracting again into the same output, including "Xuất danh sách câu để x
 | Tạo bản Việt hóa | does not write the CSV | unchanged |
 | Dịch ảnh | does not write the CSV; manual image review is saved in its own folder; a new extraction resets the image index | image index is part of the dated copy |
 | Sửa bản dịch (save, delete rows) | the person's own explicit action, revision-checked | unchanged |
+
+## Published
+Tag `v0.1.49` = `16e068fd9c798c19b26f05178069706e51d29cd7`; Setup sha256 `c7e2b65734e3b8a788858023be73d677a0d734415928dfab995dfe224b026f2f`; GitHub digests of the 5 assets equal the local files; update 0.1.48→0.1.49 read-back: 7347 files, 0 mismatches. Packaged app, synthetic 3-line Ren'Py fixture with a hand-edited sentence: answering No left the CSV hash unchanged and made no copy; answering Yes made a copy with the old hash and named its folder; with the tool removed the view-only export left CSV, status and manifest hashes unchanged and wrote its list apart. Not proven: the other copy-before-rewrite routes on the packaged build (tests only); a real full disk (simulated); there is no in-app restore button.

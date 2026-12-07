@@ -1,11 +1,11 @@
-# Current checkpoint — Đã phát hành 0.1.48, 2026-12-07
+# Current checkpoint — Đã phát hành 0.1.49, 2026-12-08
 
-**Release 0.1.48:** tag `v0.1.48` (annotated) = `373abd1da38db6786eb9dce8ab8b658bd6460559`. https://github.com/CaLanh24/VnText/releases/tag/v0.1.48. Digest GitHub = local 5/5: Setup `9f0e8bd6e40d8ef334c18368cbf59fb9b27c6cecb7f4050de99bc7467f472432` (287.315.456 B). Cập nhật 0.1.47→0.1.48: 7346 tệp, 0 lệch; release_verify + smoke publisher PASS; WPF harness (gồm fixture nút 'Tiếp') terminal PASS, chỉ assert dọn >1 GiB fail trước epoch; test renpy_extract*/worker* lỗi giống hệt bản chưa sửa (môi trường ngân sách).
-**Nội dung:** 'Tiếp' chỉ cho kết quả của đúng game đang chọn (`source_path` trong extract_status.json), không đứng cạnh 'Chuẩn bị công cụ'; mỗi màn một CTA chính. Gói cũ không có `source_path` thì không hiện 'Tiếp' đến khi lấy text lại.
-**Đã kiểm trên bản đóng gói:** chưa lấy text → chỉ 'Lấy text'; lấy xong → 'Tiếp' + 'Lấy lại text'; dịch xong → 'Tiếp' + 'Dịch lại'; đổi game cùng nơi lưu → không 'Tiếp'; thiếu công cụ và sau 'Xuất danh sách' → chỉ 'Chuẩn bị công cụ'. Ảnh/log: `TEST_RUN/agent-evidence/release-0.1.48/`.
-**LỖI CÓ TỪ TRƯỚC, CHƯA SỬA (cần Owner quyết):** Lấy text lại vào cùng nơi lưu — gồm 'Xuất danh sách câu để xem' khi thiếu công cụ — ghi đè `translation.csv` đã dịch, không hỏi, không giữ bản sao (`.mt/backup/translation.csv.prev` chỉ là bản trước khi dịch). Tái hiện trên bản đóng gói 0.1.48 với fixture giả.
-**NOT_PROVEN:** nút 'Tiếp' ở màn Sửa bản dịch và ca chọn tệp CSV khác chỉ kiểm bằng code/harness; ca đổi nơi lưu chỉ bằng harness.
-**Trước đó:** 0.1.47 (8 mục UX), 0.1.46, 0.1.45 — xem docs release tương ứng.
+**Release 0.1.49:** tag `v0.1.49` (annotated) = `16e068fd9c798c19b26f05178069706e51d29cd7`. https://github.com/CaLanh24/VnText/releases/tag/v0.1.49. Digest GitHub = local 5/5: Setup `c7e2b65734e3b8a788858023be73d677a0d734415928dfab995dfe224b026f2f` (287.318.528 B). Cập nhật 0.1.48→0.1.49: 7347 tệp, 0 lệch; release_verify + smoke publisher PASS; WPF harness 37/37 OK; test hồi quy mới 7/7 (tái hiện lỗi trước khi sửa: 6 FAIL + 1 ERROR).
+**Nội dung:** không còn mất bản dịch — xuất để xem ghi ra `danh_sach_de_xem/`; bản sao `ban_sao_ban_dich/<ngày-giờ>/` trước mọi lần ghi đè (lớp worker); lấy lại text hỏi trước (mặc định 'Không'); lỗi giữa chừng trả lại CSV/manifest cũ. Bảng các đường đã rà: docs/RELEASE_0.1.49.md.
+**Đã kiểm trên bản đóng gói:** 'Không' → hash CSV (có câu sửa tay) không đổi, không tạo bản sao; 'Có' → bản sao trùng hash bản cũ, app báo đường dẫn; thiếu công cụ + 'Xuất danh sách' → hash CSV/status/manifest không đổi, danh sách ở thư mục riêng. Ảnh/log: `TEST_RUN/agent-evidence/release-0.1.49/`.
+**Sự cố:** tắt máy giữa lúc apply epoch 091; Owner xác nhận trực tiếp cho xóa đúng tệp `.pending.json` (nội dung + hash lưu trong evidence), `--verify-prospective-epoch` PASS sau đó.
+**NOT_PROVEN:** bản sao trước Dịch lại / dịch dòng chọn / nhập bản dịch cũ chỉ kiểm bằng test (không chạy trên bản đóng gói); hết đĩa chỉ mô phỏng; chưa có nút khôi phục trong app (chép tay từ thư mục sao lưu).
+**Trước đó:** 0.1.48 (nút 'Tiếp'), 0.1.47 (8 mục UX), 0.1.46 — xem docs release tương ứng.
 
 ## Điều còn hiệu lực từ các checkpoint trước
 
