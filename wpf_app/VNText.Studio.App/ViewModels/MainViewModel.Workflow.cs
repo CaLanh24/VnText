@@ -238,6 +238,7 @@ public sealed partial class MainViewModel
         HasExtract = snap.HasExtract;
         ReadyForPatch = snap.ReadyForPatch || (PatchPreflightEvaluated && PatchPreflightOk && !_patchSourceStale && PatchEligibleCount > 0);
         _hasTranslations = snap.HasTranslations;
+        _extractSourceMatches = snap.ExtractSourceMatches;
 
         if (string.IsNullOrEmpty(TranslationCsvPath) && snap.HasExtract)
             TranslationCsvPath = Path.Combine(WorkflowStatus.ResolvePackageDir(OutputPath), "translation.csv");
@@ -263,6 +264,7 @@ public sealed partial class MainViewModel
             && _lastCompletedTask != "translate";
 
         UpdateHeroForTab();
+        RaiseGuide();      // the match can change while every step state stays the same (another game, another output)
     }
 
     private void UpdateHeroForTab()

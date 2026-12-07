@@ -163,6 +163,7 @@ internal static partial class Program
             Run("Owner0136_Issue6_PatchFailureIsExplainedInPlaceWithBugReportButtons", Owner0136_Issue6_PatchFailureIsExplainedInPlaceWithBugReportButtons, csvFailures);
             Run("Owner0140_ImageNamesShowThePathNotTheEncodedArchiveReference", Owner0140_ImageNamesShowThePathNotTheEncodedArchiveReference, csvFailures);
             Run("Owner0140_CsvFromAnotherFolderIsSaidNextToTheOutputFolder", Owner0140_CsvFromAnotherFolderIsSaidNextToTheOutputFolder, csvFailures);
+            Run("Next0148_OnlyTheCurrentGamesResultOffersTheNextStep", Next0148_OnlyTheCurrentGamesResultOffersTheNextStep, csvFailures);
             Run("FirstUse0144_MainButtonOpensThePickerWhenThereIsNoGame", FirstUse0144_MainButtonOpensThePickerWhenThereIsNoGame, csvFailures);
             Run("Owner0137_Group1_MissingTranslatorSaysItInPlainWordsWithInstallButton", Owner0137_Group1_MissingTranslatorSaysItInPlainWordsWithInstallButton, csvFailures);
             Run("Owner0137_Group1_ResourcesAreSummarisedOnceWithAFixButton", Owner0137_Group1_ResourcesAreSummarisedOnceWithAFixButton, csvFailures);

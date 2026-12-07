@@ -284,6 +284,7 @@
                         <Button x:Name="RenpyToolInstallButton" Content="Chuẩn bị công cụ Ren'Py" Style="{StaticResource PrimaryButton}" Command="{Binding DownloadRenpySdkCommand}" Margin="4" Visibility="{Binding RenpyToolNoticeVisible, Converter={StaticResource BoolToVis}}" />
                         <Button x:Name="RenpyToolChooseButton" Content="Chọn công cụ đã có" Style="{StaticResource OutlineButton}" Command="{Binding ChooseRenpySdkCommand}" Margin="4" Visibility="{Binding RenpyToolNoticeVisible, Converter={StaticResource BoolToVis}}" />
                         <Button x:Name="ExtractRescueButton" Content="Xuất danh sách câu để xem" Style="{StaticResource OutlineButton}" Command="{Binding RunExtractCommand}" Margin="4" Visibility="{Binding RenpyToolNoticeVisible, Converter={StaticResource BoolToVis}}" />
+                        <Button x:Name="ExtractRerunButton" Content="Lấy lại text" Style="{StaticResource OutlineButton}" Command="{Binding RunExtractCommand}" Margin="4" Visibility="{Binding ExtractRerunVisible, Converter={StaticResource BoolToVis}}" />
                         <Button x:Name="ExtractRunButton" Style="{StaticResource PrimaryButton}" Margin="4" Command="{Binding RunExtractCommand}" Visibility="{Binding ExtractRunPrimaryVisible, Converter={StaticResource BoolToVis}}">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource ScanIconGeometry}" Style="{StaticResource VectorIconStyle}" Stroke="White" Width="16" Height="16" Margin="0,0,8,0" />
@@ -692,7 +693,8 @@
                                                         ToolTip="Tải và cài bộ dịch Anh → Việt chạy trên máy bạn. Cần mạng một lần; game không bị thay đổi." />
                                                 <Button x:Name="EngineDiagnosticsButton" Content="Xem chẩn đoán" Style="{StaticResource OutlineButton}" Command="{Binding OpenErrorJournalCommand}" Margin="0,0,8,0"
                                                         Visibility="{Binding TranslationEngineMissing, Converter={StaticResource BoolToVis}}" />
-                                                <Button Content="Bắt đầu dịch" Style="{StaticResource PrimaryButton}" Command="{Binding RunTranslateCommand}" />
+                                                <Button x:Name="TranslateRerunButton" Content="Dịch lại" Style="{StaticResource OutlineButton}" Command="{Binding RunTranslateCommand}" Visibility="{Binding TranslateRerunVisible, Converter={StaticResource BoolToVis}}" />
+                                                <Button x:Name="TranslateStartButton" Content="Bắt đầu dịch" Style="{StaticResource PrimaryButton}" Command="{Binding RunTranslateCommand}" Visibility="{Binding TranslateStartPrimaryVisible, Converter={StaticResource BoolToVis}}" />
                                             </StackPanel>
                                         </Grid>
                                         <ProgressBar Grid.Row="1" Minimum="0" Maximum="100" Height="4" Margin="0,12,0,0"

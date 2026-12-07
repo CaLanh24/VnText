@@ -11,13 +11,16 @@ public sealed partial class MainViewModel
 {
     public RelayCommand NextStepCommand { get; private set; } = null!;
 
+    /// <summary>0.1.48: the package on disk was extracted from the source that is selected now.</summary>
+    private bool _extractSourceMatches;
+
     private void InitGuide()
     {
         NextStepCommand = new RelayCommand(_ => { var target = NextStepTarget(); if (target is not null) NavigateTab(target); }, _ => !Busy && NextStepTarget() is not null);
         PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(ExtractStepState) or nameof(TranslateStepState) or nameof(PatchStepState) or nameof(SelectedTab)
-                or nameof(Busy) or nameof(ReadyForPatch) or nameof(CsvEditorDirty))
+                or nameof(Busy) or nameof(ReadyForPatch) or nameof(CsvEditorDirty) or nameof(RenpyToolNoticeVisible) or nameof(RenpyToolChecking) or nameof(TranslationCsvPath) or nameof(OutputPath))
                 RaiseGuide();
         };
     }
@@ -26,6 +29,7 @@ public sealed partial class MainViewModel
     {
         Raise(nameof(StepMark1)); Raise(nameof(StepMark2)); Raise(nameof(StepMark3)); Raise(nameof(StepMark4));
         Raise(nameof(NextStepLabel)); Raise(nameof(HasNextStep));
+        Raise(nameof(ExtractRunPrimaryVisible)); Raise(nameof(ExtractRerunVisible)); Raise(nameof(TranslateRerunVisible)); Raise(nameof(TranslateStartPrimaryVisible));
         NextStepCommand?.RaiseCanExecuteChanged();
     }
 
@@ -39,6 +43,12 @@ public sealed partial class MainViewModel
     /// <summary>The tab the person should visit next, or null when the current page is not a finished step.</summary>
     internal string? NextStepTarget()
     {
+        // 0.1.48: a result of another game or output (or none) offers no next step; while the page asks for the Ren'Py tool that is the only main action.
+        if (!_extractSourceMatches) return null;
+        if (SelectedTab == WorkflowTabs.Extract && (RenpyToolNoticeVisible || RenpyToolChecking)) return null;
+        // Translate / edit: a picked CSV that is not this package's translation.csv is a different result.
+        if (SelectedTab is WorkflowTabs.Translate or WorkflowTabs.EditCsv && !string.IsNullOrWhiteSpace(TranslationCsvPath)
+            && !SameCsvPath(TranslationCsvPath, System.IO.Path.Combine(WorkflowStatus.ResolvePackageDir(_csvValidationOk ? System.IO.Path.GetDirectoryName(TranslationCsvPath)! : OutputPath), "translation.csv"))) return null;
         if (SelectedTab == WorkflowTabs.Extract && ExtractStepState == WorkflowStepState.Done) return WorkflowTabs.Translate;
         if (SelectedTab == WorkflowTabs.Translate && TranslateStepState == WorkflowStepState.Done) return WorkflowTabs.EditCsv;
         if (SelectedTab == WorkflowTabs.EditCsv && ReadyForPatch && !CsvEditorDirty) return WorkflowTabs.Patch;
@@ -47,11 +57,17 @@ public sealed partial class MainViewModel
 
     internal void TestSetSteps(string tab, string extract, string translate, string patch, bool readyForPatch)
     {
+        _extractSourceMatches = true;
         SelectedTab = tab; ExtractStepState = extract; TranslateStepState = translate; PatchStepState = patch; ReadyForPatch = readyForPatch;
         RaiseGuide();
     }
 
     public bool HasNextStep => NextStepTarget() is not null;
+
+    /// <summary>When the header offers the next step it is the page's one main action; running this step again becomes secondary.</summary>
+    public bool ExtractRerunVisible => !RenpyToolNoticeVisible && HasNextStep;
+    public bool TranslateRerunVisible => HasNextStep;
+    public bool TranslateStartPrimaryVisible => !TranslateRerunVisible;
 
     public string NextStepLabel => NextStepTarget() switch
     {

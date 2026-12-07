@@ -16,7 +16,8 @@ public sealed record WorkflowSnapshot(
     bool HasExtract,
     bool HasTranslations,
     bool TranslateComplete,
-    bool ReadyForPatch);
+    bool ReadyForPatch,
+    bool ExtractSourceMatches = false);
 
 public sealed record TranslateProgress(
     bool HasTranslations,
@@ -100,7 +101,21 @@ public static class WorkflowStatus
             hasExtract,
             hasTranslate,
             translateComplete,
-            readyForPatch);
+            readyForPatch,
+            hasGame && hasExtract && SourceMatches(package, inputPath));
+    }
+
+    /// <summary>True only when the package says it was extracted from the selected source.  Unknown (older packages) is not a match.</summary>
+    internal static bool SourceMatches(string packageDir, string inputPath)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(packageDir, "extract_status.json")));
+            if (!doc.RootElement.TryGetProperty("source_path", out var recorded) || recorded.GetString() is not { Length: > 0 } source) return false;
+            static string Normal(string value) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(value.Trim().Trim('"')));
+            return string.Equals(Normal(source), Normal(inputPath), StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException or NotSupportedException or InvalidOperationException) { return false; }
     }
 
     private static bool ExtractionComplete(string packageDir)

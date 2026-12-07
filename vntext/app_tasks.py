@@ -1651,6 +1651,7 @@ def _run_extract_task_impl(
             "limitations": limitations,
             "severity": "error" if extract_errors else "warning" if completion_blockers else "ok",
             "patch_scope": "VERIFIED_MAIN_SUBSET" if scoped_patch else "NONE",
+            "source_path": os.path.abspath(src),      # 0.1.48: the UI offers "next step" only for the package of the selected game
             "errors": len(extract_errors), "action": completion_error or "Mở bản dịch để kiểm tra text trước khi dịch / nhập bản dịch.",
         }, ensure_ascii=False, indent=2), encoding="utf-8")
         if extract_errors or review_count:

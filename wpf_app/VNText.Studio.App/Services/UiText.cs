@@ -133,6 +133,8 @@ public static class UiText
         ["Chuẩn bị công cụ Ren'Py"] = "Prepare the Ren'Py tool",
         ["Xuất danh sách câu để xem"] = "Export the line list for viewing",
         ["“Xuất danh sách câu để xem”: tệp này chưa dùng để dịch hoặc tạo bản Việt hóa."] = "“Export the line list”: this file is not used for translating or building the Vietnamese patch.",
+        ["Lấy lại text"] = "Extract again",
+        ["Dịch lại"] = "Translate again",
         ["Tạo lại gói"] = "Rebuild the package",
         ["Đang kiểm tra công cụ…"] = "Checking the tool…",
         ["Đang kiểm tra công cụ Ren'Py…"] = "Checking the Ren'Py tool…",

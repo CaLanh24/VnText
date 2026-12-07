@@ -66,7 +66,7 @@ public sealed partial class MainViewModel
         !string.IsNullOrWhiteSpace(InputPath) && RenpySdkOptionsVisible && !_renpyToolReady && !_renpyToolProbing && RenpySdkAction is "auto" or "missing" or "error";
 
     /// <summary>The normal primary button (hidden while the footer offers the tool instead).</summary>
-    public bool ExtractRunPrimaryVisible => !RenpyToolNoticeVisible;
+    public bool ExtractRunPrimaryVisible => !RenpyToolNoticeVisible && !HasNextStep;
 
     public string RenpyToolNoticeText =>
         "Game này dùng Ren'Py nhưng máy chưa có công cụ Ren'Py. Chuẩn bị công cụ (tải một lần, được kiểm tra) hoặc chọn công cụ đã có để lấy đủ text.";
