@@ -458,7 +458,8 @@ class RenPyExtractTaskTests(unittest.TestCase):
             logs = []
             with patch("vntext.app_tasks._run_unity_preflight"), patch("vntext.renpy_toolchain.managed_sdk", return_value=None), patch.dict("os.environ", {}, clear=True):
                 run_extract_task(str(root), str(out), "safe", "balanced", True, progress=lambda _x: None, log=logs.append, complete=completed.append)
-            self.assertTrue((out / "translation.csv").is_file())
+            view = self._view_folder(out)
+            self.assertTrue((view / "translation.csv").is_file())
             self.assertEqual(completed[-1]["review_only"], 1)
             self.assertFalse(completed[-1]["complete"])
             self.assertTrue(completed[-1]["renpy_sdk_missing"])
@@ -499,6 +500,13 @@ class RenPyExtractTaskTests(unittest.TestCase):
                                  progress=lambda _x: None, log=logs.append, complete=completed.append)
         return root, out, completed, logs
 
+    def _view_folder(self, out):
+        """0.1.49: a view-only export is its own folder; the output folder itself gets no package."""
+        folders = list((out / "danh_sach_de_xem").iterdir())
+        self.assertEqual(1, len(folders))
+        self.assertFalse((out / "translation.csv").exists())
+        return folders[0]
+
     def test_no_sdk_loose_source_exports_review_only_with_empty_main_and_cannot_translate_or_patch(self):
         """Owner decision 2026-10-27: static scan only for a review list; MAIN empty, never translated/patched, always PARTIAL."""
         import csv as csv_module
@@ -515,6 +523,7 @@ class RenPyExtractTaskTests(unittest.TestCase):
             self.assertEqual(done["extract_status"], "PARTIAL")
             self.assertNotIn("symmetry", done["error"])
             self.assertIn("Đã xuất 8 dòng chỉ để xem lại", done["error"])
+            out = self._view_folder(out)
             status = json.loads((out / "extract_status.json").read_text(encoding="utf-8"))
             self.assertFalse(status["complete"])
             self.assertEqual((status["status"], status["main"], status["review"]), ("PARTIAL", 0, 8))
@@ -551,7 +560,7 @@ class RenPyExtractTaskTests(unittest.TestCase):
             self.assertFalse(done["ok"])
             self.assertTrue(done["renpy_sdk_missing"])
             self.assertEqual(done["review_only"], 0)
-            status = json.loads((out / "extract_status.json").read_text(encoding="utf-8"))
+            status = json.loads((self._view_folder(out) / "extract_status.json").read_text(encoding="utf-8"))
             self.assertEqual((status["status"], status["complete"], status["main"], status["review"]), ("PARTIAL", False, 0, 0))
 
     def test_loose_scan_review_only_never_invents_native_identity_or_proof(self):

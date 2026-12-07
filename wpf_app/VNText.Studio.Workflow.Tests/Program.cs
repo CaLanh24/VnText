@@ -164,6 +164,7 @@ internal static partial class Program
             Run("Owner0140_ImageNamesShowThePathNotTheEncodedArchiveReference", Owner0140_ImageNamesShowThePathNotTheEncodedArchiveReference, csvFailures);
             Run("Owner0140_CsvFromAnotherFolderIsSaidNextToTheOutputFolder", Owner0140_CsvFromAnotherFolderIsSaidNextToTheOutputFolder, csvFailures);
             Run("Next0148_OnlyTheCurrentGamesResultOffersTheNextStep", Next0148_OnlyTheCurrentGamesResultOffersTheNextStep, csvFailures);
+            Run("ReExtract0149_ATranslatedOutputIsNotReplacedWithoutYes", ReExtract0149_ATranslatedOutputIsNotReplacedWithoutYes, csvFailures);
             Run("FirstUse0144_MainButtonOpensThePickerWhenThereIsNoGame", FirstUse0144_MainButtonOpensThePickerWhenThereIsNoGame, csvFailures);
             Run("Owner0137_Group1_MissingTranslatorSaysItInPlainWordsWithInstallButton", Owner0137_Group1_MissingTranslatorSaysItInPlainWordsWithInstallButton, csvFailures);
             Run("Owner0137_Group1_ResourcesAreSummarisedOnceWithAFixButton", Owner0137_Group1_ResourcesAreSummarisedOnceWithAFixButton, csvFailures);

@@ -1559,7 +1559,7 @@ def _run_extract_task_impl(
         elif renpy_sdk_missing:
             summary = (
                 f"Lấy text chưa đầy đủ do thiếu công cụ Ren'Py; "
-                f"đã xuất {review_count} dòng chỉ để xem lại (không dịch, không tạo bản Việt hóa). Kết quả tại: {out}; hãy chọn nơi lưu mới khi Lấy text lại với công cụ Ren’Py."
+                f"đã xuất {review_count} dòng chỉ để xem lại (không dịch, không tạo bản Việt hóa)."
             )
         empty = not (main_count or review_count)
         completion_blockers = bool(extract_errors or review_count or renpy_sdk_missing or empty or limitations)
@@ -1572,7 +1572,7 @@ def _run_extract_task_impl(
         elif renpy_sdk_missing:
             completion_error = (
                 "Lấy text chưa đầy đủ do chưa có công cụ Ren'Py. "
-                f"Đã xuất {review_count} dòng chỉ để xem lại (không dịch, không tạo bản Việt hóa); chọn công cụ SDK và nơi lưu bản dịch mới rồi lấy text lại để nhận dạng đầy đủ."
+                f"Đã xuất {review_count} dòng chỉ để xem lại (không dịch, không tạo bản Việt hóa); chuẩn bị hoặc chọn công cụ Ren'Py rồi lấy text lại để nhận dạng đầy đủ."
             )
         elif review_count:
             completion_error = (
@@ -1664,7 +1664,7 @@ def _run_extract_task_impl(
                     fallback_action=(
                         "Review discovery/extract errors before translating the package."
                         if extract_errors
-                        else "Chọn công cụ Ren'Py và nơi lưu bản dịch mới rồi lấy text lại để nhận dạng lời thoại đầy đủ."
+                        else "Chuẩn bị hoặc chọn công cụ Ren'Py rồi lấy text lại để nhận dạng lời thoại đầy đủ."
                         if renpy_sdk_missing
                         else "Translate only verified MAIN rows; excluded coverage remains PARTIAL."
                         if scoped_patch
@@ -1815,6 +1815,15 @@ def _exclude_legacy_machine_rows(csv_path: Path, log: LogFn, expected_sha256: st
     return hashlib.sha256(Path(csv_path).read_bytes()).hexdigest()
 
 
+def _keep_copy_of_translation(csv_path: Path, log: LogFn) -> None:
+    """0.1.49: before a task rewrites a CSV that already holds translated text (OSError here stops the task with nothing changed)."""
+    from vntext.translation_backup import backup_note, snapshot_translation
+
+    folder = snapshot_translation(csv_path)
+    if folder is not None:
+        log(backup_note(folder))
+
+
 def run_translate_ct2_task(
     csv_path: Path,
     package_dir: Path,
@@ -1829,6 +1838,7 @@ def run_translate_ct2_task(
 ) -> None:
     try:
         log("Đang dịch offline CTranslate2 + OPUS-MT en→vi (INT8). Lần đầu có thể tải model.")
+        _keep_copy_of_translation(csv_path, log)
         _exclude_legacy_machine_rows(csv_path, log)
         log("Đang kiểm tra cấu hình runtime và phiên bản model để ghi vào nhật ký.")
         trace_model_revision = _ct2_trace_model_revision(model_dir)
@@ -2072,6 +2082,7 @@ def run_translate_keys_ct2_task(
         if selection_only and Path(csv_path).is_file():
             from vntext.package_io import read_csv_rows_file
             selected_before = {row["key"]: row for row in read_csv_rows_file(csv_path)[1] if row.get("key") in selected_keys}
+        _keep_copy_of_translation(csv_path, log)
         csv_sha256 = _exclude_legacy_machine_rows(csv_path, log, expected_csv_sha256)
         trace_model_revision = _ct2_trace_model_revision(model_dir)
         translate_kwargs = {
@@ -2571,6 +2582,8 @@ def run_cloud_repair_import_task(
     try:
         from vntext.cloud_repair_import import import_cloud_repair_result
 
+        _keep_copy_of_translation(output_csv, log)
+
         report = import_cloud_repair_result(package_zip, result_csv, output_csv)
         report["operation"] = "import"
         report_path = _write_cloud_repair_report(output_csv, "import", report)
@@ -2644,6 +2657,7 @@ def run_external_translation_import_task(
     try:
         from vntext.external_translation_import import import_existing_translations
 
+        _keep_copy_of_translation(target_csv, log)
         report = import_existing_translations(target_csv, source_csv)
         report_path = _write_external_translation_import_report(target_csv, report)
         if report.get("status") == "PASS":

@@ -135,6 +135,8 @@ public static class UiText
         ["“Xuất danh sách câu để xem”: tệp này chưa dùng để dịch hoặc tạo bản Việt hóa."] = "“Export the line list”: this file is not used for translating or building the Vietnamese patch.",
         ["Lấy lại text"] = "Extract again",
         ["Dịch lại"] = "Translate again",
+        ["Bản dịch cũ đã được sao lưu tại: {0}"] = "The previous translation was saved to: {0}",
+        ["Nơi lưu này đã có bản dịch. Lấy text lại sẽ thay tệp bản dịch bằng bản mới chưa dịch.\n\nTrước khi ghi, VNText sao lưu bản dịch cũ vào thư mục ban_sao_ban_dich trong nơi lưu. Bạn có muốn lấy text lại không?"] = "This output folder already holds a translation. Extracting again replaces the translation file with a new, untranslated one.\n\nBefore writing, VNText copies the old translation into the ban_sao_ban_dich folder. Extract again?",
         ["Tạo lại gói"] = "Rebuild the package",
         ["Đang kiểm tra công cụ…"] = "Checking the tool…",
         ["Đang kiểm tra công cụ Ren'Py…"] = "Checking the Ren'Py tool…",

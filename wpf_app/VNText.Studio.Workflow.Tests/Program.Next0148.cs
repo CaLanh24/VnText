@@ -53,4 +53,28 @@ internal static partial class Program
         }
         finally { try { Directory.Delete(root, true); } catch (IOException) { } }
     }
+
+    private static void ReExtract0149_ATranslatedOutputIsNotReplacedWithoutYes()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "vntext-reextract0149-" + Guid.NewGuid().ToString("N"));
+        var game = Path.Combine(root, "game"); var output = Path.Combine(root, "out");
+        Directory.CreateDirectory(game); Directory.CreateDirectory(output);
+        var csv = Path.Combine(output, "translation.csv");
+        File.WriteAllText(csv, "key,source_text,translation\na,Hello,Xin chao\n");
+        var before = File.ReadAllText(csv);
+        try
+        {
+            using var worker = new PythonWorkerHost();
+            using var vm = new MainViewModel(new FakePathPicker(), worker, startWorker: false);
+            vm.InputPath = game; vm.OutputPath = output;
+            var asked = 0;
+            vm.ConfirmReExtractOverride = question => { asked++; Require(question.Contains("ban_sao_ban_dich", StringComparison.Ordinal), "the question says where the copy goes"); return false; };
+            vm.RunExtractCommand.Execute(null);
+            for (var i = 0; i < 200 && asked == 0; i++) PumpFixture(20);
+            AssertEqual(1, asked);
+            AssertTrue(!vm.Busy);                                   // "no": nothing was started
+            AssertEqual(before, File.ReadAllText(csv));
+        }
+        finally { try { Directory.Delete(root, true); } catch (IOException) { } }
+    }
 }

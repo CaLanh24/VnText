@@ -30,6 +30,8 @@ public sealed class WorkerEvent
     public int ImagePending { get; set; }
     public bool ImageScanPending { get; set; }
     public int Applied { get; set; }
+    /// <summary>0.1.49: folder holding the dated copy made before a translated package was rewritten.</summary>
+    public string TranslationBackup { get; set; } = "";
     public int HumanReviewRequiredCount { get; set; }
     /// <summary>"selected_rows" for "Dịch đã chọn"; its per-row outcomes (plain Vietnamese) are in <see cref="SelectedMessages"/>.</summary>
     public string OperationScope { get; set; } = "";
@@ -85,6 +87,7 @@ public sealed class WorkerEvent
             if (root.TryGetProperty("blocked", out var blkEl)) evt.Blocked = blkEl.GetInt32();
             if (root.TryGetProperty("translated", out var trEl)) evt.Translated = trEl.GetInt32();
             if (root.TryGetProperty("applied", out var appliedEl)) evt.Applied = appliedEl.GetInt32();
+            if (root.TryGetProperty("translation_backup", out var backupEl)) evt.TranslationBackup = backupEl.GetString() ?? "";
             if (root.TryGetProperty("human_review_required_count", out var hrEl)) evt.HumanReviewRequiredCount = hrEl.GetInt32();
             if (root.TryGetProperty("operation_scope", out var scopeOpEl) && scopeOpEl.ValueKind == JsonValueKind.String) evt.OperationScope = scopeOpEl.GetString() ?? "";
             if (root.TryGetProperty("selected_outcomes", out var outcomesEl) && outcomesEl.ValueKind == JsonValueKind.Array)

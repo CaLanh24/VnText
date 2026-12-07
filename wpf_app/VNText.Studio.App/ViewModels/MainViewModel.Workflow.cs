@@ -393,6 +393,8 @@ public sealed partial class MainViewModel
         }
         if (DeferExtractUntilDetected()) return;
         if (!EnsureNoInterruptedInstall(InputPath)) return;
+        // 0.1.49: replacing a translated CSV needs the person's yes (default: keep).  A view-only list (tool missing) is written apart and asks nothing.
+        if (!RenpyToolNoticeVisible && !ConfirmReplacingTranslation()) { AppendLog("Giữ nguyên bản dịch đang có; chưa lấy text lại."); return; }
         InvalidatePatchSourceState(csvRevisionChanged: true);
         BeginTask("extract", new
         {
@@ -404,6 +406,19 @@ public sealed partial class MainViewModel
             renpy_sdk_path = RenpySdkPath,
             renpy_sdk_action = RenpySdkRecovery.WorkerAction(RenpySdkAction),
         }, RenpySdkAction == "download" ? "Đang tải công cụ Ren’Py rồi lấy text…" : "Đang lấy text…");
+    }
+
+    /// <summary>Test seam for the question below; the default dialog's safe button is "Không".</summary>
+    internal Func<string, bool>? ConfirmReExtractOverride;
+
+    private bool ConfirmReplacingTranslation()
+    {
+        var csv = Path.Combine(WorkflowStatus.ResolvePackageDir(OutputPath), "translation.csv");
+        if (!File.Exists(csv) || !WorkflowStatus.HasTranslations(csv)) return true;
+        const string question = "Nơi lưu này đã có bản dịch. Lấy text lại sẽ thay tệp bản dịch bằng bản mới chưa dịch.\n\nTrước khi ghi, VNText sao lưu bản dịch cũ vào thư mục ban_sao_ban_dich trong nơi lưu. Bạn có muốn lấy text lại không?";
+        if (ConfirmReExtractOverride is { } confirm) return confirm(question);
+        if (Application.Current?.MainWindow is not MainWindow) return true;      // no product window (headless harness): the worker still makes the copy
+        return AppDialogService.Show(UiText.Translate(question), UiText.Translate("Lấy text lại"), MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
     }
 
     private void RunRenpySdkAction(string action)

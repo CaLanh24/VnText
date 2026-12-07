@@ -88,6 +88,7 @@ def _make_callbacks(
             "patch_delivery",
             "patch_payload_path",
             "patch_install_instructions",
+            "translation_backup",
         ):
             if payload.get(key) not in (None, ""):
                 extra[key] = str(payload[key])

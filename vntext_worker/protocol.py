@@ -91,6 +91,7 @@ def emit_complete(
     selected_total: int | None = None,
     selected_done: int | None = None,
     package_counts: dict[str, int] | None = None,
+    translation_backup: str | None = None,
 ) -> None:
     msg: dict[str, Any] = {
         "type": "complete",
@@ -105,6 +106,8 @@ def emit_complete(
         msg["review_only"] = review_only
         msg["blocked"] = blocked
         msg["translated"] = translated
+    if translation_backup:
+        msg["translation_backup"] = str(translation_backup)
     if applied is not None:
         msg["applied"] = int(applied)
     if copied_vi is not None:

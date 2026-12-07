@@ -156,6 +156,24 @@ def _take_lock(lock: Path, log=None) -> int:
     return fd
 
 
+VIEW_ONLY_FOLDER = "danh_sach_de_xem"
+
+
+def _has_rows(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    with path.open("r", encoding="utf-8-sig", errors="replace") as handle:
+        handle.readline()
+        return bool(handle.readline().strip())
+
+
+def _restore_status(status: Path, prior_status: bytes | None) -> None:
+    if prior_status is not None:
+        _write(status, prior_status, _digest(status))
+    else:
+        status.unlink(missing_ok=True)
+
+
 def refresh_extract(src, out, produce, complete, log, is_cancelled=None):
     # Notify the host only after releasing the package lock and owned staging.
     try:
@@ -169,7 +187,7 @@ def refresh_extract(src, out, produce, complete, log, is_cancelled=None):
 
 
 def _refresh_extract(src, out, produce, log, is_cancelled=None):
-    """Generate privately, then overwrite only emitted files; retain no old backup."""
+    """Generate privately, then overwrite only emitted files; a translated CSV is copied to a dated folder first."""
     started = time.time_ns()
     root = Path(os.path.abspath(out))
     _no_links(root)
@@ -183,6 +201,7 @@ def _refresh_extract(src, out, produce, log, is_cancelled=None):
     stage = None
     prior_status = None
     publishing = False
+    restore_points: dict[str, Path] = {}
     try:
         def idle():
             # Only a process that really holds the trace lock is "using" the package.  The lock file and the SQLite -wal/-shm files a killed
@@ -212,6 +231,23 @@ def _refresh_extract(src, out, produce, log, is_cancelled=None):
         result = results[-1]
         if is_cancelled and is_cancelled() or result.get("error") == "cancelled":
             raise ValueError("cancelled")
+        if result.get("renpy_sdk_missing") and (stage / "translation.csv").is_file():
+            # 0.1.49: a list for reading only must never replace the person's package (its CSV, status or step state).
+            from vntext.translation_backup import new_dated_folder
+            folder = new_dated_folder(root / VIEW_ONLY_FOLDER)
+            shutil.copytree(stage, folder, dirs_exist_ok=True)      # the whole PARTIAL evidence package, apart from the person's own
+            listing = folder / "danh_sach_cau_de_xem.csv"
+            # the lines to read are in whichever of the two ledgers got rows
+            shutil.copyfile(next((stage / name for name in ("translation.csv", "review_only.csv") if _has_rows(stage / name)), stage / "translation.csv"), listing)
+            _restore_status(status, prior_status)
+            note = f"Danh sách để xem nằm ở: {listing.parent}. Bản dịch đang có (nếu có) không bị thay đổi."
+            for key in ("summary", "error"):
+                if isinstance(result.get(key), str) and result[key]:
+                    result[key] = result[key].replace(str(stage), str(folder)) + " " + note
+            result["diagnostic_path"] = str(result.get("diagnostic_path") or "").replace(str(stage), str(folder))
+            result["image_scan_pending"] = False
+            log(note)
+            return result
         if not (stage / "manifest.json").is_file():
             _write(status, json.dumps({"status": "FAILED", "complete": False, "patch_scope": "NONE", "errors": 1}).encode(), _digest(status))
             for key in ("summary", "error", "diagnostic_path"):
@@ -253,8 +289,23 @@ def _refresh_extract(src, out, produce, log, is_cancelled=None):
             elif path.name != "extract_status.json" and target.exists() and target.stat().st_mtime_ns >= started:
                 raise ValueError(f"Output changed externally during extraction: {target}")
             expected[relative] = digest
-        # The readiness sidecar is committed last. An interrupted publish stays blocked.
-        files.sort(key=lambda p: p.name == "extract_status.json")
+        from vntext.translation_backup import backup_note, snapshot_translation
+        backup = snapshot_translation(root / "translation.csv")       # raises before anything is written when no copy can be made
+        if backup is not None:
+            log(backup_note(backup))
+        # The old CSV and manifest stay reachable (hard link: needs no disk space) until the whole publish has succeeded.
+        for name in ("translation.csv", "manifest.json"):
+            target = root / name
+            if target.is_file():
+                keep = stage / (".keep-" + name)
+                try:
+                    os.link(target, keep)
+                except OSError:
+                    shutil.copy2(target, keep)
+                restore_points[name] = keep
+        files = [p for p in files if not p.name.startswith(".keep-")]
+        # The CSV and manifest are written near the end, the readiness sidecar last. An interrupted publish stays blocked.
+        files.sort(key=lambda p: 2 if p.name == "extract_status.json" else 1 if p.relative_to(stage).as_posix() in restore_points else 0)
         publishing = True
         for path in files:
             _no_links(path)
@@ -266,16 +317,26 @@ def _refresh_extract(src, out, produce, log, is_cancelled=None):
                 if relocated != document:
                     data = json.dumps(relocated, ensure_ascii=False, indent=2).encode("utf-8")
             _write(root / relative, data, expected[relative])
-        log("Đã cập nhật các tệp kết quả; giữ nguyên tệp không liên quan, không lưu bản sao cũ.")
+        restore_points.clear()
+        log("Đã cập nhật các tệp kết quả; giữ nguyên tệp không liên quan.")
         result = relocate(result)
+        if backup is not None:
+            result["translation_backup"] = str(backup)
+            result["summary"] = (str(result.get("summary") or "") + " " + backup_note(backup)).strip()
         for key in ("summary", "error", "diagnostic_action"):
             if isinstance(result.get(key), str):
                 result[key] = result[key].replace(str(stage), str(root))
         return result
     except Exception as exc:
+        for name, keep in list(restore_points.items()):      # publishing failed half way: put the old files back
+            if keep.is_file():
+                try:
+                    os.replace(keep, root / name)
+                except OSError:
+                    pass          # the dated copy in ban_sao_ban_dich still holds it
         if stage is not None:
             status = root / "extract_status.json"
-            if str(exc) == "cancelled" and not publishing:
+            if (str(exc) == "cancelled" and not publishing) or (publishing and prior_status is not None and restore_points):
                 # A user cancel before anything was published leaves the previous package exactly as it was: put its status back
                 # (or remove the RUNNING marker when there was none) instead of calling the untouched package FAILED.
                 if prior_status is not None:

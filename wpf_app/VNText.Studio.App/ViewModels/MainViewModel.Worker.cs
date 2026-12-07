@@ -307,6 +307,8 @@ public sealed partial class MainViewModel
                     Raise(nameof(TranslateProgressEta));
                     Raise(nameof(TranslateProgressHasEta));
                 }
+                if (completedTask == "extract" && evt.TranslationBackup.Length > 0)
+                    RecordPersistentNotice("extract", UiText.Msg("Bản dịch cũ đã được sao lưu tại: {0}", evt.TranslationBackup));
                 var renpySdkIncomplete = completedTask == "extract" && evt.RenpySdkMissing;
                 if (completedTask == "extract")
                 {
