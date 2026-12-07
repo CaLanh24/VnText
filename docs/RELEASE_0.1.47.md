@@ -11,3 +11,6 @@ Owner request 2026-12-03 (relayed by Brain). Task `release-0.1.47`, exact `RELEA
 6. **Log toolbar:** actions wrap onto their own line.
 7. **Install dialog:** a wrong folder names the missing parts and how to choose the root; after install it reads "Đã cài và kiểm tra tệp"; "Về bản gốc sạch" moved out of the footer with its effect written next to it.
 8. **After building:** one primary "Cài trong VNText", "Mở thư mục bản Việt hóa" beside it, "Tạo lại gói" secondary; the instructions no longer contradict the toast.
+
+## Published
+Tag `v0.1.47` = `29f18ff3b3b750b34f553292a4ffa2a35fdfc949`; Setup sha256 `f7f195d2da5d8478c937a1d9774509080d2b8b3689874a17b91ddbbc0ada1228`; GitHub digests of the 5 assets equal the local files; update 0.1.46→0.1.47 read-back: 7346 files, 0 mismatches. Checked on the packaged app (Windows 150%, window 1583x1080): real Setup fresh install and offline install; upgrade with the tool present; 3-line fixture build, confirmed install, uninstall, original files hash-identical; Light/Dark at UI 100/120% with mouse and Tab/Shift+Tab/Esc; the three missing-tool actions clicked. Not proven: other DPI settings; behaviour of re-extracting into the same folder after a view-only export (unchanged from before).
