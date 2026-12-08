@@ -29,7 +29,7 @@ bản dựng khi đó không có nút "Gửi báo lỗi" và không được ph�
 Đọc `AGENTS.md` và `AI_STATE.md` trước. Cổng nhanh, giống CI:
 
 ```powershell
-C:\v\.dev-env\release-venv\Scripts\python.exe -B C:\v\tests\tools\audit_gates.py --group public
+C:\v\.dev-env\release-venv\Scripts\python.exe -B C:\v\tests\tools\audit_gates.py --report C:\v\DEV_RUN\public-gates.json
 ```
 
 Các lệnh test/build khác: `TEST_MATRIX.md`, `docs/DEVELOPMENT.md`.

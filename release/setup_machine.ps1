@@ -82,7 +82,7 @@ Step 'Môi trường gói (release-venv, theo lock có hash)'
 $Venv = Join-Path $DevEnv 'release-venv'
 $VenvPython = Join-Path $Venv 'Scripts\python.exe'
 $Lock = Join-Path $Root 'requirements\locks\windows-cp312-runtime.txt'
-$LockStamp = Join-Path $Venv 'lock.sha256'
+$LockStamp = Join-Path $DevEnv 'cache\release-venv.lock.sha256'   # outside the venv: the venv is copied into the product
 $LockHash = (Get-FileHash -LiteralPath $Lock).Hash
 if (-not (Test-Path -LiteralPath $VenvPython)) { & $Python -m venv $Venv; Assert-Exit 'venv' }
 if (-not (Test-Path -LiteralPath $LockStamp) -or (Get-Content -LiteralPath $LockStamp -Raw).Trim() -ne $LockHash) {
