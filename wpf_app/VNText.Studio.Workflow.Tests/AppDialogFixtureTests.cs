@@ -55,6 +55,18 @@ internal static partial class Program
                         AssertEqual(MessageBoxResult.Yes, AnswerRiskyDialog(app, owner, "action",
                             string.IsNullOrWhiteSpace(outDir) ? null : Path.Combine(outDir, "dialog_risky.png")));
                         AssertTrue(AppDialogService.PendingRisk is null);
+                        if (!string.IsNullOrWhiteSpace(outDir))
+                        {
+                            // The two shipped palettes, for review of which button reads as the main one.
+                            app.Resources.Remove("SurfaceBrush");   // this fixture's own overrides would hide the theme
+                            app.Resources.Remove("InkBrush");
+                            foreach (var theme in new[] { "light", "dark" })
+                            {
+                                UiAppearance.Apply(theme, 100);
+                                AssertEqual(MessageBoxResult.No, AnswerRiskyDialog(app, owner, "close", Path.Combine(outDir, $"dialog_risky_{theme}.png")));
+                            }
+                            UiAppearance.Apply("light", 100);
+                        }
                         AssertEqual("Không|Có", string.Join("|", AppDialogService.ButtonSpecs(MessageBoxButton.YesNo).Select(spec => spec.Label)));
 
                         app.Resources["SurfaceBrush"] = new SolidColorBrush(Color.FromRgb(250, 250, 252));
@@ -267,7 +279,7 @@ internal static partial class Program
     private static MessageBoxResult AnswerRiskyDialog(Application app, Window owner, string way, string? screenshotPath)
     {
         Exception? failure = null;
-        var caption = "Risky " + way;
+        var caption = screenshotPath is null ? "Risky " + way : "Lấy text lại";
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
         timer.Tick += (_, _) =>
         {
@@ -293,7 +305,7 @@ internal static partial class Program
             catch (Exception ex) { failure = ex; dialog.Close(); }
         };
         timer.Start();
-        var result = AppDialogService.Risky("Lấy lại text", "Giữ bản dịch", () => AppDialogService.Show("question", caption, MessageBoxButton.YesNo, MessageBoxImage.Warning, owner));
+        var result = AppDialogService.Risky("Lấy lại text", "Giữ bản dịch", () => AppDialogService.Show("Nơi lưu này đã có bản dịch. Lấy text lại sẽ thay tệp bản dịch bằng bản mới chưa dịch.\n\nTrước khi ghi, VNText sao lưu bản dịch cũ vào thư mục ban_sao_ban_dich trong nơi lưu. Bạn có muốn lấy text lại không?", caption, MessageBoxButton.YesNo, MessageBoxImage.Warning, owner));
         if (failure is not null) throw new InvalidOperationException("Risky dialog check failed: " + way, failure);
         return result;
     }

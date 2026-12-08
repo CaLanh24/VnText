@@ -1,4 +1,12 @@
-# Current checkpoint — Đã phát hành 0.1.49, 2026-12-08
+# Current checkpoint — 0.1.50 chờ Owner duyệt registry (chưa phát hành), 2026-12-08
+
+**Source:** `main` có 0.1.50 trên máy, CHƯA push, chưa tag. Hộp hỏi ghi đè/xóa: nút giữ an toàn nổi bật + mặc định (Enter/Esc/×), chữ nút nói rõ việc — `docs/RELEASE_0.1.50.md`.
+**Đã kiểm (bản build từ source):** fixture hộp hỏi, hộp cài đặt, trang tiếng Anh PASS; WPF harness chỉ còn 3 FAIL + 21 BLOCKED do thiếu exe A/B (tiền đề). Ảnh sáng/tối: `TEST_RUN/agent-evidence/release-0.1.50/fixtures/`.
+**Chặn:** dry run epoch 092 dừng, không thay đổi gì: khóa writer cũ `TEST_RUN/.artifact-registry-epoch.writer.lock` (từ lần tắt máy, bản sao + hash trong evidence) và chuỗi epoch hết 8 bước kể từ rebaseline 0.1.41.
+**Cần Owner (trực tiếp):** cho xóa đúng tệp khóa đó + một lần rebaseline metadata (không xóa dữ liệu) cho release-0.1.50. Chưa có thì không làm.
+**Chưa chạy:** đóng gói, cập nhật 0.1.49→0.1.50, ảnh bản đóng gói, release.
+
+## Checkpoint trước — đã phát hành 0.1.49
 
 **Release 0.1.49:** tag `v0.1.49` (annotated) = `16e068fd9c798c19b26f05178069706e51d29cd7`. https://github.com/CaLanh24/VnText/releases/tag/v0.1.49. Digest GitHub = local 5/5: Setup `c7e2b65734e3b8a788858023be73d677a0d734415928dfab995dfe224b026f2f` (287.318.528 B). Cập nhật 0.1.48→0.1.49: 7347 tệp, 0 lệch; release_verify + smoke publisher PASS; WPF harness 37/37 OK; test hồi quy mới 7/7 (tái hiện lỗi trước khi sửa: 6 FAIL + 1 ERROR).
 **Nội dung:** không còn mất bản dịch — xuất để xem ghi ra `danh_sach_de_xem/`; bản sao `ban_sao_ban_dich/<ngày-giờ>/` trước mọi lần ghi đè (lớp worker); lấy lại text hỏi trước (mặc định 'Không'); lỗi giữa chừng trả lại CSV/manifest cũ. Bảng các đường đã rà: docs/RELEASE_0.1.49.md.

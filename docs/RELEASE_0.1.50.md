@@ -27,3 +27,9 @@ For a question whose "yes" overwrites or deletes, the keeping button is highligh
 - Unsaved edits (Save / Discard / Cancel): Cancel already answers Enter and Esc and nothing is lost by saving.
 - Close while a task runs, apply an update, build the safe partial translation, recover an interrupted install, create and send a bug report, translate selected rows with none translated: nothing of the person's is overwritten or deleted.
 - Setup: uninstall already defaults to Cancel; the repair/upgrade question keeps the data folder.
+
+## Status on 2026-12-08: built and tested from source, NOT released
+The official epoch transition 091→092 stopped in its dry run (`registry_writer_active`, `transition_active_epoch_integrity_failed`); nothing was changed.
+- `TEST_RUN/.artifact-registry-epoch.writer.lock` is left over from the power cut during the 091 apply (its pid 16200 no longer exists).
+- The epoch chain has used its 8 hops since the 0.1.41 rebaseline (`epoch_transition_depth_exceeded`).
+Both need the Owner: delete that lock, and one no-delete metadata rebaseline for release-0.1.50 (as done for 0.1.41).
