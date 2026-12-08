@@ -5,6 +5,10 @@
 **Chặn:** dry run epoch 092 dừng, không thay đổi gì: khóa writer cũ `TEST_RUN/.artifact-registry-epoch.writer.lock` (từ lần tắt máy, bản sao + hash trong evidence) và chuỗi epoch hết 8 bước kể từ rebaseline 0.1.41.
 **Cần Owner (trực tiếp):** cho xóa đúng tệp khóa đó + một lần rebaseline metadata (không xóa dữ liệu) cho release-0.1.50. Chưa có thì không làm.
 **Chưa chạy:** đóng gói, cập nhật 0.1.49→0.1.50, ảnh bản đóng gói, release.
+**Việc nối tiếp, làm SAU khi 0.1.50 phát hành (Owner qua Brain 2026-12-08):** clone sạch + một lệnh thiết lập là tiếp tục được ở máy mới.
+Gồm: đưa script phát hành ngoài repo vào repo (tham số hóa); tự tải + kiểm hash Python/.NET/model/Ren'Py SDK; cách nối tiếp sổ epoch mà không commit nguyên khối và không sửa tay (đổi quy tắc epoch/evidence thì nêu phương án trước);
+repo công khai nên quét bí mật/đường dẫn/tên game trước khi push; hai tệp bí mật Owner tự chép USB vào `%USERPROFILE%/.vntext-secrets/` (lệnh thiết lập chỉ kiểm tồn tại/đúng dạng, không in); ghi thành lệ cuối đợt là commit + push (sửa AGENTS/WORKFLOW cần Owner xác nhận);
+nghiệm thu bằng clone sạch ở thư mục khác tới mức dựng được candidate.
 
 ## Checkpoint trước — đã phát hành 0.1.49
 
