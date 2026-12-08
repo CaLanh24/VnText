@@ -133,9 +133,9 @@ if (-not (Test-Path -LiteralPath $Stamp)) {
     foreach ($variant in @{ name = 'app'; host = $hostPack }, @{ name = 'installer'; host = $Net8 }) {
         Set-Content -LiteralPath (Join-Path $work "$($variant.name).targets") -Encoding utf8 -Value "<Project><ItemGroup>$known<KnownAppHostPack Update=`"Microsoft.NETCore.App`" AppHostPackVersion=`"$($variant.host)`" /></ItemGroup></Project>"
     }
-    $downloads = ('Microsoft.NETCore.App.Runtime.win-x64', 'Microsoft.WindowsDesktop.App.Runtime.win-x64', 'Microsoft.AspNetCore.App.Runtime.win-x64', 'Microsoft.NETCore.App.Host.win-x64' |
+    $packageList = ('Microsoft.NETCore.App.Runtime.win-x64', 'Microsoft.WindowsDesktop.App.Runtime.win-x64', 'Microsoft.AspNetCore.App.Runtime.win-x64', 'Microsoft.NETCore.App.Host.win-x64' |
         ForEach-Object { "<PackageDownload Include=`"$_`" Version=`"[$Net8]`" />" }) -join ''
-    Set-Content -LiteralPath (Join-Path $work 'packs.csproj') -Encoding utf8 -Value "<Project Sdk=`"Microsoft.NET.Sdk`"><PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup><ItemGroup>$downloads</ItemGroup></Project>"
+    Set-Content -LiteralPath (Join-Path $work 'packs.csproj') -Encoding utf8 -Value "<Project Sdk=`"Microsoft.NET.Sdk`"><PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup><ItemGroup>$packageList</ItemGroup></Project>"
     & $dotnet restore (Join-Path $work 'packs.csproj') --configfile $config; Assert-Exit 'restore runtime packs'
     $restores = @(
         @{ project = 'wpf_app\VNText.Studio.App\VNText.Studio.App.csproj'; variant = 'app'; extra = @('-r', 'win-x64') },
