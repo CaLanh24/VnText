@@ -1,23 +1,13 @@
-# Current checkpoint — 0.1.50 chờ Owner duyệt registry (chưa phát hành), 2026-12-08
+# Current checkpoint — Đã phát hành 0.1.50, 2026-12-08
 
-**Source:** `main` có 0.1.50 trên máy, CHƯA push, chưa tag. Hộp hỏi ghi đè/xóa: nút giữ an toàn nổi bật + mặc định (Enter/Esc/×), chữ nút nói rõ việc — `docs/RELEASE_0.1.50.md`.
-**Đã kiểm (bản build từ source):** fixture hộp hỏi, hộp cài đặt, trang tiếng Anh PASS; WPF harness chỉ còn 3 FAIL + 21 BLOCKED do thiếu exe A/B (tiền đề). Ảnh sáng/tối: `TEST_RUN/agent-evidence/release-0.1.50/fixtures/`.
-**Chặn:** dry run epoch 092 dừng, không thay đổi gì: khóa writer cũ `TEST_RUN/.artifact-registry-epoch.writer.lock` (từ lần tắt máy, bản sao + hash trong evidence) và chuỗi epoch hết 8 bước kể từ rebaseline 0.1.41.
-**Cần Owner (trực tiếp):** cho xóa đúng tệp khóa đó + một lần rebaseline metadata (không xóa dữ liệu) cho release-0.1.50. Chưa có thì không làm.
-**Chưa chạy:** đóng gói, cập nhật 0.1.49→0.1.50, ảnh bản đóng gói, release.
-**Việc nối tiếp, làm SAU khi 0.1.50 phát hành (Owner qua Brain 2026-12-08):** clone sạch + một lệnh thiết lập là tiếp tục được ở máy mới.
+**Release 0.1.50:** tag `v0.1.50` = `fb289f66eb27ed547964f199cfc52b36acc675ea`; https://github.com/CaLanh24/VnText/releases/tag/v0.1.50; digest 5/5 khớp; cập nhật 0.1.49→0.1.50: 7347 tệp, 0 lệch; gate bản đóng gói sáng + tối đạt. Chi tiết + NOT_PROVEN: `docs/RELEASE_0.1.50.md`; evidence `TEST_RUN/agent-evidence/release-0.1.50/`.
+**Registry:** epoch `epoch-20261208-092-rb-release050` (rebaseline một lần do Owner duyệt trực tiếp); chuỗi chuyển thường lại có 8 bước.
+**Trước đó:** 0.1.49 (không mất bản dịch) và các bản cũ hơn — xem docs release.
+
+**Việc nối tiếp, đang làm (Owner qua Brain 2026-12-08):** clone sạch + một lệnh thiết lập là tiếp tục được ở máy mới.
 Gồm: đưa script phát hành ngoài repo vào repo (tham số hóa); tự tải + kiểm hash Python/.NET/model/Ren'Py SDK; cách nối tiếp sổ epoch mà không commit nguyên khối và không sửa tay (đổi quy tắc epoch/evidence thì nêu phương án trước);
-repo công khai nên quét bí mật/đường dẫn/tên game trước khi push; hai tệp bí mật Owner tự chép USB vào `%USERPROFILE%/.vntext-secrets/` (lệnh thiết lập chỉ kiểm tồn tại/đúng dạng, không in); ghi thành lệ cuối đợt là commit + push (sửa AGENTS/WORKFLOW cần Owner xác nhận);
+repo công khai nên quét bí mật/đường dẫn/tên game trước khi push; hai tệp bí mật Owner tự chép USB vào `%USERPROFILE%/.vntext-secrets/` (lệnh thiết lập chỉ kiểm tồn tại/đúng dạng, không in); ghi thành lệ cuối đợt là commit + push (đã ghi AGENTS.md, Owner duyệt 2026-12-08);
 nghiệm thu bằng clone sạch ở thư mục khác tới mức dựng được candidate.
-
-## Checkpoint trước — đã phát hành 0.1.49
-
-**Release 0.1.49:** tag `v0.1.49` (annotated) = `16e068fd9c798c19b26f05178069706e51d29cd7`. https://github.com/CaLanh24/VnText/releases/tag/v0.1.49. Digest GitHub = local 5/5: Setup `c7e2b65734e3b8a788858023be73d677a0d734415928dfab995dfe224b026f2f` (287.318.528 B). Cập nhật 0.1.48→0.1.49: 7347 tệp, 0 lệch; release_verify + smoke publisher PASS; WPF harness 37/37 OK; test hồi quy mới 7/7 (tái hiện lỗi trước khi sửa: 6 FAIL + 1 ERROR).
-**Nội dung:** không còn mất bản dịch — xuất để xem ghi ra `danh_sach_de_xem/`; bản sao `ban_sao_ban_dich/<ngày-giờ>/` trước mọi lần ghi đè (lớp worker); lấy lại text hỏi trước (mặc định 'Không'); lỗi giữa chừng trả lại CSV/manifest cũ. Bảng các đường đã rà: docs/RELEASE_0.1.49.md.
-**Đã kiểm trên bản đóng gói:** 'Không' → hash CSV (có câu sửa tay) không đổi, không tạo bản sao; 'Có' → bản sao trùng hash bản cũ, app báo đường dẫn; thiếu công cụ + 'Xuất danh sách' → hash CSV/status/manifest không đổi, danh sách ở thư mục riêng. Ảnh/log: `TEST_RUN/agent-evidence/release-0.1.49/`.
-**Sự cố:** tắt máy giữa lúc apply epoch 091; Owner xác nhận trực tiếp cho xóa đúng tệp `.pending.json` (nội dung + hash lưu trong evidence), `--verify-prospective-epoch` PASS sau đó.
-**NOT_PROVEN:** bản sao trước Dịch lại / dịch dòng chọn / nhập bản dịch cũ chỉ kiểm bằng test (không chạy trên bản đóng gói); hết đĩa chỉ mô phỏng; chưa có nút khôi phục trong app (chép tay từ thư mục sao lưu).
-**Trước đó:** 0.1.48 (nút 'Tiếp'), 0.1.47 (8 mục UX), 0.1.46 — xem docs release tương ứng.
 
 ## Điều còn hiệu lực từ các checkpoint trước
 
