@@ -94,6 +94,25 @@ if (-not (Test-Path -LiteralPath $LockStamp) -or (Get-Content -LiteralPath $Lock
 & $VenvPython -B -c "import UnityPy, ctranslate2; from transformers import MarianTokenizer"; Assert-Exit 'worker imports'
 Done $Venv
 
+Step 'Môi trường DEV/test (.venv, cùng Python và cùng lock)'
+# Tests, dev_bootstrap and the documented commands use .venv; release-venv stays untouched by them because it is copied into the product.
+$DevVenv = Join-Path $DevEnv '.venv'
+$DevPython = Join-Path $DevVenv 'Scripts\python.exe'
+$DevStamp = Join-Path $DevEnv 'cache\dev-venv.lock.sha256'
+if (-not (Test-Path -LiteralPath $DevPython)) { & $Python -m venv $DevVenv; Assert-Exit 'venv' }
+$DevHome = (Get-Content -LiteralPath (Join-Path $DevVenv 'pyvenv.cfg') | Where-Object { $_ -match '^home\s*=' }) -replace '^home\s*=\s*', ''
+if ($DevHome.Trim() -ne $PyHome) {
+    Done "$DevVenv đã có từ trước (Python ở $($DevHome.Trim())): giữ nguyên, không cài đè"
+} else {
+    if (-not (Test-Path -LiteralPath $DevStamp) -or (Get-Content -LiteralPath $DevStamp -Raw).Trim() -ne $LockHash) {
+        $env:PIP_CACHE_DIR = Join-Path $DevEnv 'cache\pip'
+        & $DevPython -m pip install --disable-pip-version-check --require-hashes -r $Lock; Assert-Exit 'pip install'
+        & $DevPython -m pip check; Assert-Exit 'pip check'
+        Set-Content -LiteralPath $DevStamp -Value $LockHash -Encoding ascii
+    }
+    Done $DevVenv
+}
+
 Step ".NET SDK $($Pins.dotnet10.version) (cục bộ, dùng khi build)"
 $Sdk10 = Join-Path $DevEnv 'dotnet-sdk-10'
 if (-not (Test-Path -LiteralPath (Join-Path $Sdk10 "sdk\$($Pins.dotnet10.version)"))) {

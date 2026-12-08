@@ -20,7 +20,8 @@ C:\v\setup.cmd
 4. Một lần duy nhất, trước khi push hoặc phát hành: `gh auth login`.
 
 `setup.cmd` cài .NET 8 SDK và GitHub CLI bằng winget nếu thiếu (Windows có thể hỏi quyền quản trị); mọi thứ khác nằm trong `.dev-env`
-(Python 3.12.10 của python.org giải nén tại chỗ, gói Python theo lock có hash, .NET SDK 10, gói NuGet, model dịch, Ren'Py SDK).
+(Python 3.12.10 của python.org giải nén tại chỗ, gói Python theo lock có hash trong `.venv` để sửa/test và `release-venv` để đóng gói,
+.NET SDK 10, gói NuGet, model dịch, Ren'Py SDK). `.venv` có sẵn từ trước bằng Python khác thì giữ nguyên.
 Địa chỉ và mã băm ghim ở `release/machine_pins.json`. Chạy lại bao nhiêu lần cũng được. Thiếu tệp bí mật thì lệnh vẫn xong và báo rõ:
 bản dựng khi đó không có nút "Gửi báo lỗi" và không được phát hành.
 
@@ -29,7 +30,7 @@ bản dựng khi đó không có nút "Gửi báo lỗi" và không được ph�
 Đọc `AGENTS.md` và `AI_STATE.md` trước. Cổng nhanh, giống CI:
 
 ```powershell
-C:\v\.dev-env\release-venv\Scripts\python.exe -B C:\v\tests\tools\audit_gates.py --report C:\v\DEV_RUN\public-gates.json
+C:\v\.dev-env\.venv\Scripts\python.exe -B C:\v\tests\tools\audit_gates.py --report C:\v\DEV_RUN\public-gates.json
 ```
 
 Các lệnh test/build khác: `TEST_MATRIX.md`, `docs/DEVELOPMENT.md`.

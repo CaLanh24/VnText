@@ -11,6 +11,7 @@ GROUPS={
 def main():
  p=argparse.ArgumentParser();p.add_argument('--group',choices=['public','installed-runtime',*GROUPS],default='public');p.add_argument('--report',type=Path,required=True);a=p.parse_args()
  results={}
+ a.report.parent.mkdir(parents=True,exist_ok=True)
  if a.group=='installed-runtime':
   stub=Path(os.environ.get('VNTEXT_PATCH_INSTALLER') or ROOT/'release/patch_installer_publish/VNTextPatchInstaller.exe')
   selected={'installed-runtime':['tests.unit.test_patch_bundle.PatchBundleRuntimeTests']} if stub.is_file() else {}

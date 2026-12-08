@@ -16,8 +16,8 @@ command, cwd, stdout/stderr và exit code; exit 2 là danh sách prerequisite/qu
 chưa đủ, exit 1 là lỗi thực. Không suy Release PASS từ preflight DEV.
 
 ```powershell
-# Dùng đường dẫn Python 3.11+ đã kiểm; không cần environment để chạy preflight.
-python -B release/dev_bootstrap.py
+# Sau setup.cmd dùng .venv; chưa chạy setup thì thay bằng Python 3.11+ đã kiểm (preflight chỉ cần stdlib).
+.\.dev-env\.venv\Scripts\python.exe -B release/dev_bootstrap.py
 # Khi dependency đã đủ: build offline bằng SDK/pack/NuGet cache hiện có.
 .\.dev-env\.venv\Scripts\python.exe -B release/dev_bootstrap.py --action build
 # Model phải có sẵn và được Owner cho phép sử dụng.
@@ -98,14 +98,15 @@ cấp matching runtime8 dưới Program Files mà publisher hiện kiểm.
 
 ## Tạo Python worker mới
 
-Chọn executable đã kiểm phiên bản (không giả định `py` có trên mọi máy):
+`setup.cmd` đã tạo `.dev-env/.venv` (DEV/test) và `.dev-env/release-venv` (đóng gói) bằng Python 3.12 trong `.dev-env/python-3.12`;
+bỏ qua mục này nếu đã chạy. Làm tay thì chọn executable đã kiểm phiên bản (không giả định `py` có trên mọi máy), lock phải khớp phiên bản:
 
 ```powershell
 New-Item -ItemType Directory -Force .dev-env/cache | Out-Null
-# Nếu launcher có Python 3.12; có thể thay bằng đường dẫn Python 3.12 đã xác minh.
-py -3.12 -m venv .dev-env/.venv
+# Python 3.12 do setup.cmd giải nén; có thể thay bằng đường dẫn Python 3.12 đã xác minh.
+.\.dev-env\python-3.12\python.exe -m venv .dev-env/.venv
 .\.dev-env\.venv\Scripts\python.exe --version
-.\.dev-env\.venv\Scripts\python.exe -m pip install --require-hashes -r requirements/locks/windows-cp314-runtime.txt
+.\.dev-env\.venv\Scripts\python.exe -m pip install --require-hashes -r requirements/locks/windows-cp312-runtime.txt
 .\.dev-env\.venv\Scripts\python.exe -m pip check
 .\.dev-env\.venv\Scripts\python.exe -X utf8 -m pip inspect > .dev-env/cache/pip-inspect.json
 ```
@@ -202,8 +203,8 @@ Normal DEV does not infer a release budget from VERSION. A launcher checks the c
 
 Debug includes native development probes. Release excludes their source and command entrypoints unless explicitly built with `-p:EnableDevProbes=true`; that build is a harness candidate, not the shipping artifact. Release smoke/verify and the product ImagePackageProbe reader remain included. Keep candidate provenance/config in the receipt. Never call a harness result live native PASS.
 
-Run `python -B tests/tools/audit_gates.py --report <owned-output>/gates.json` for the public deterministic groups. Installed model/native acceptance is separately listed and never implicitly PASS. CI config is read-only and runs the public groups only; this local task does not push or trigger it.
+Run `.\.dev-env\.venv\Scripts\python.exe -B tests/tools/audit_gates.py --report DEV_RUN\public-gates.json` for the public deterministic groups. Installed model/native acceptance is separately listed and never implicitly PASS. CI config is read-only and runs the public groups only; this local task does not push or trigger it.
 
-The shared Impeccable package is pinned by release/impeccable-pin.json. `python release/verify_skill.py` verifies it read-only; the small project adapter is .agents/skills/vntext-ui/SKILL.md. No automatic shared-tool installation or launcher download.
+The shared Impeccable package is pinned by release/impeccable-pin.json. `.\.dev-env\.venv\Scripts\python.exe release/verify_skill.py` verifies it read-only (needs that shared package; `setup.cmd` does not install it); the small project adapter is .agents/skills/vntext-ui/SKILL.md. No automatic shared-tool installation or launcher download.
 
 Publisher dependency acquisition now selects release/dependency_profiles.py for the actual Python 3.12/3.14 runtime and enforces `--require-hashes`. `UsePreinstalledDependencies` verifies exact installed versions against the selected profile; mismatch blocks without upgrading. A runtime without pip must also pass this exact-version check. Builds install only the runtime lock. Publisher execution and re-provisioning are outside this audit acceptance. Python 3.11 source development remains an unvalidated compatibility environment, not an audited publish lock profile.
