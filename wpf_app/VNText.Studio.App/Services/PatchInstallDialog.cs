@@ -109,9 +109,15 @@ internal sealed class PatchInstallDialog
             Operation.CleanOriginal => "Đưa game về bản gốc đầu tiên được ghi nhận trước mọi bản Việt hóa VNText (gỡ cả các lớp bản Việt hóa cũ hơn)? Tệp có sẵn không do VNText quản lý được trả lại nguyên trạng, không bị xóa.",
             _ => "Cài bản Việt hóa vào thư mục game này? Bản gốc sẽ được sao lưu.",
         };
+        var (action, keep) = operation switch
+        {
+            Operation.Restore => ("Gỡ bản Việt hóa", "Giữ nguyên"),
+            Operation.CleanOriginal => ("Về bản gốc", "Giữ nguyên"),
+            _ => ("Cài vào game", "Chưa cài"),
+        };
         var ownership = "";
         try { if (operation == Operation.Install) ownership = string.Join("\n", _service.DescribeOwnership(_target.Text)); } catch (Exception) { /* the install itself re-validates and reports */ }
-        if (AppDialogService.Show(UiText.Translate(question) + "\n\n" + _target.Text + "\n\n" + _fontState + (ownership.Length == 0 ? "" : "\n\n" + ownership), UiText.Translate("Cài trong VNText"), MessageBoxButton.YesNo, MessageBoxImage.Warning, _window) != MessageBoxResult.Yes) return;
+        if (AppDialogService.Risky(action, keep, () => AppDialogService.Show(UiText.Translate(question) + "\n\n" + _target.Text + "\n\n" + _fontState + (ownership.Length == 0 ? "" : "\n\n" + ownership), UiText.Translate("Cài trong VNText"), MessageBoxButton.YesNo, MessageBoxImage.Warning, _window)) != MessageBoxResult.Yes) return;
         _busy = true; _install.IsEnabled = _restore.IsEnabled = _clean.IsEnabled = _browse.IsEnabled = false;
         _progress.Visibility = Visibility.Visible;
         _window.CloseButton.IsEnabled = false;

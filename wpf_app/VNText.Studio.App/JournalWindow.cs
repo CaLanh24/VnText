@@ -117,7 +117,7 @@ internal sealed class JournalWindow : Window
         footer.Children.Add(Button("Đóng",Close));footer.Children.Add(Button("Làm mới",Refresh));
         footer.Children.Add(Button("Xóa nhật ký",()=>
         {
-            if(_files.SelectedItem is string name && AppDialogService.Show(UiText.Msg("Xóa tệp nhật ký {0}?", name),"Nhật ký",MessageBoxButton.YesNo,MessageBoxImage.Question,this)==MessageBoxResult.Yes){_store.Clear(name);Refresh();}
+            if(_files.SelectedItem is string name && AppDialogService.Risky("Xóa tệp", "Giữ lại", () => AppDialogService.Show(UiText.Msg("Xóa tệp nhật ký {0}?", name),"Nhật ký",MessageBoxButton.YesNo,MessageBoxImage.Question,this))==MessageBoxResult.Yes){_store.Clear(name);Refresh();}
         }));
         footer.Children.Add(Button("Mở nhật ký",()=>
         {

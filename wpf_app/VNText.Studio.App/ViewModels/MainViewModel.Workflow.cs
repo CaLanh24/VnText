@@ -408,7 +408,7 @@ public sealed partial class MainViewModel
         }, RenpySdkAction == "download" ? "Đang tải công cụ Ren’Py rồi lấy text…" : "Đang lấy text…");
     }
 
-    /// <summary>Test seam for the question below; the default dialog's safe button is "Không".</summary>
+    /// <summary>Test seam for the question below; the default dialog's safe button is "Giữ bản dịch".</summary>
     internal Func<string, bool>? ConfirmReExtractOverride;
 
     private bool ConfirmReplacingTranslation()
@@ -418,7 +418,7 @@ public sealed partial class MainViewModel
         const string question = "Nơi lưu này đã có bản dịch. Lấy text lại sẽ thay tệp bản dịch bằng bản mới chưa dịch.\n\nTrước khi ghi, VNText sao lưu bản dịch cũ vào thư mục ban_sao_ban_dich trong nơi lưu. Bạn có muốn lấy text lại không?";
         if (ConfirmReExtractOverride is { } confirm) return confirm(question);
         if (Application.Current?.MainWindow is not MainWindow) return true;      // no product window (headless harness): the worker still makes the copy
-        return AppDialogService.Show(UiText.Translate(question), UiText.Translate("Lấy text lại"), MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+        return AppDialogService.Risky("Lấy lại text", "Giữ bản dịch", () => AppDialogService.Show(UiText.Translate(question), UiText.Translate("Lấy text lại"), MessageBoxButton.YesNo, MessageBoxImage.Warning)) == MessageBoxResult.Yes;
     }
 
     private void RunRenpySdkAction(string action)

@@ -105,10 +105,10 @@ public sealed partial class MainViewModel
     internal async Task SkipFocusedRowAsync()
     {
         if (FocusedCsvRow is not { } row) return;
-        if (CsvEditorMessageBox(UiText.Lines(
+        if (AppDialogService.Risky("Xóa dòng", "Giữ lại", () => CsvEditorMessageBox(UiText.Lines(
                 "Bỏ qua dòng này? Dòng sẽ được xóa khỏi bản dịch: không dịch, không đưa vào bản Việt hóa, và không hiện lại khi lấy text lại.",
                 "Game gốc không bị thay đổi; quyết định được ghi trong user_exclusions.json."),
-                "Bỏ qua dòng này", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                "Bỏ qua dòng này", MessageBoxButton.YesNo, MessageBoxImage.Question)) != MessageBoxResult.Yes) return;
         if (!await EnsureCsvSavedBeforeBatchAsync("Bản dịch có thay đổi chưa lưu. Lưu trước khi bỏ qua dòng này?")) return;
         if (string.IsNullOrWhiteSpace(_csvEditorSourceSha256) || !File.Exists(CsvEditorPath))
         {

@@ -1184,7 +1184,7 @@ public sealed partial class MainViewModel
             UiText.Msg("Tìm: {0}" + "\n" + "Thay bằng: {1}", applyFind, applyReplace),
             "Chỉ sửa cột Bản dịch; cột Nguyên bản/key giữ nguyên.",
             "Ứng dụng sẽ tạo bản lưu khôi phục và kiểm tra tệp sau khi lưu.");
-        if (AppDialogService.Show(confirm, "Xác nhận thay thế hàng loạt", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        if (AppDialogService.Risky("Thay thế", "Giữ nguyên", () => AppDialogService.Show(confirm, "Xác nhận thay thế hàng loạt", MessageBoxButton.YesNo, MessageBoxImage.Question)) != MessageBoxResult.Yes)
             return;
         // The confirm dialog is modal but the boxes were editable before it opened; the exact
         // values the user confirmed (applyFind/applyReplace/keys) are the ones written below.
@@ -1241,7 +1241,7 @@ public sealed partial class MainViewModel
             ShowToast("Hãy lưu hoặc tải lại chỉnh sửa hiện tại trước khi hoàn tác.", "warning");
             return;
         }
-        if (AppDialogService.Show("Khôi phục bản dịch về trước lần thay thế hàng loạt gần nhất?", "Xác nhận hoàn tác", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        if (AppDialogService.Risky("Hoàn tác", "Giữ nguyên", () => AppDialogService.Show("Khôi phục bản dịch về trước lần thay thế hàng loạt gần nhất?", "Xác nhận hoàn tác", MessageBoxButton.YesNo, MessageBoxImage.Warning)) != MessageBoxResult.Yes)
             return;
         var (undoPath, undoBackup, undoSha256) = (CsvEditorPath, _csvBulkLastBackup, _csvEditorSourceSha256);
         var result = await RunCsvEditorBackgroundAsync(() => TranslationCsvEditorService.Undo(undoPath, undoBackup, undoSha256));
@@ -1710,7 +1710,7 @@ public sealed partial class MainViewModel
             "",
             "Chỉ xóa bản dịch — giữ nguyên key và source.",
             "Tệp sao lưu sẽ được tạo trước khi ghi.");
-        if (AppDialogService.Show(msg, "Xác nhận xóa bản dịch lỗi", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        if (AppDialogService.Risky("Xóa bản dịch", "Giữ lại", () => AppDialogService.Show(msg, "Xác nhận xóa bản dịch lỗi", MessageBoxButton.YesNo, MessageBoxImage.Warning)) != MessageBoxResult.Yes)
             return;
 
         var result = TranslationCsvEditorService.ClearBlocked(CsvEditorPath, _csvEditorFields, rows, targetKeys);
@@ -1761,7 +1761,7 @@ public sealed partial class MainViewModel
             "",
             "Chỉ các dòng đã chọn hoặc đang bị gate chặn (cấu trúc).",
             "Bản sao lưu sẽ được tạo trước khi ghi. Validation chạy sau khi dịch.");
-        if (CsvEditorMessageBox(msg, "Xác nhận dịch lại dòng lỗi", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        if (AppDialogService.Risky("Dịch lại", "Giữ nguyên", () => CsvEditorMessageBox(msg, "Xác nhận dịch lại dòng lỗi", MessageBoxButton.YesNo, MessageBoxImage.Question)) != MessageBoxResult.Yes)
             return;
 
         if (CsvEditorDirty)

@@ -49,6 +49,14 @@ internal static partial class Program
                             null, useDefaultOwner: true);
                         AssertEqual(MessageBoxResult.No, safeDefault);
 
+                        // 0.1.50: a question that overwrites or deletes: named outcomes, the keeping one is highlighted and answers Enter, Esc and X.
+                        foreach (var way in new[] { "enter", "escape", "close" })
+                            AssertEqual(MessageBoxResult.No, AnswerRiskyDialog(app, owner, way, null));
+                        AssertEqual(MessageBoxResult.Yes, AnswerRiskyDialog(app, owner, "action",
+                            string.IsNullOrWhiteSpace(outDir) ? null : Path.Combine(outDir, "dialog_risky.png")));
+                        AssertTrue(AppDialogService.PendingRisk is null);
+                        AssertEqual("Không|Có", string.Join("|", AppDialogService.ButtonSpecs(MessageBoxButton.YesNo).Select(spec => spec.Label)));
+
                         app.Resources["SurfaceBrush"] = new SolidColorBrush(Color.FromRgb(250, 250, 252));
                         app.Resources["InkBrush"] = new SolidColorBrush(Color.FromRgb(22, 26, 34));
                         var cancelled = ShowDialogAndInspect(app, owner, "Light keyboard-cancel confirmation",
@@ -253,6 +261,40 @@ internal static partial class Program
             : AppDialogService.Show(message, caption, buttons, MessageBoxImage.Question, owner);
         if (failure is not null)
             throw new InvalidOperationException($"Dialog fixture failed for {caption}", failure);
+        return result;
+    }
+
+    private static MessageBoxResult AnswerRiskyDialog(Application app, Window owner, string way, string? screenshotPath)
+    {
+        Exception? failure = null;
+        var caption = "Risky " + way;
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
+        timer.Tick += (_, _) =>
+        {
+            var dialog = app.Windows.OfType<AppDialogWindow>().SingleOrDefault(window => window.Title == caption);
+            if (dialog is null) return;
+            timer.Stop();
+            try
+            {
+                var buttons = dialog.ButtonPanel.Children.OfType<Button>().ToList();
+                AssertEqual("Lấy lại text|Giữ bản dịch", string.Join("|", buttons.Select(button => button.Content?.ToString())));
+                var (action, keep) = (buttons[0], buttons[1]);
+                AssertTrue(keep.IsDefault && !action.IsDefault);
+                AssertTrue(ReferenceEquals(app.TryFindResource("PrimaryButton"), keep.Style));
+                AssertTrue(ReferenceEquals(app.TryFindResource("OutlineButton"), action.Style));
+                if (screenshotPath is not null) CaptureDialog(dialog, screenshotPath);
+                if (way == "enter") AccessKeyManager.ProcessKey(PresentationSource.FromVisual(dialog), "\r", false);
+                else if (way == "escape")
+                    dialog.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(dialog)!, Environment.TickCount, Key.Escape) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+                else if (way == "close") dialog.CloseButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                else action.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                if (dialog.IsVisible) throw new InvalidOperationException("the answer did not close the dialog: " + way);
+            }
+            catch (Exception ex) { failure = ex; dialog.Close(); }
+        };
+        timer.Start();
+        var result = AppDialogService.Risky("Lấy lại text", "Giữ bản dịch", () => AppDialogService.Show("question", caption, MessageBoxButton.YesNo, MessageBoxImage.Warning, owner));
+        if (failure is not null) throw new InvalidOperationException("Risky dialog check failed: " + way, failure);
         return result;
     }
 

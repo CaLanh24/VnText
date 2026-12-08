@@ -101,7 +101,7 @@ internal static partial class Program
                                     var confirmText = string.Join("\n", Descendants<TextBox>(confirm).Select(box => box.Text));
                                     Require(confirmText.Contains("bản gốc đầu tiên") && confirmText.Contains("không bị xóa"), "the confirmation names the first original and unmanaged files");
                                     Shot(confirm, outDir, "install-dialog-confirm-clean.png");
-                                    var no = Descendants<Button>(confirm).Single(button => (button.Content as string) == "Không");
+                                    var no = Descendants<Button>(confirm).Single(button => (button.Content as string) == "Giữ nguyên");
                                     confirm.Dispatcher.BeginInvoke(new Action(() =>
                                     {
                                         no.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));    // safe default: nothing changes

@@ -114,7 +114,9 @@ public sealed partial class MainViewModel
             overwritten > 0 ? UiText.Msg("{0} dòng trong số đó đã có bản dịch và sẽ được dịch lại; các dòng không chọn giữ nguyên.", overwritten.ToString("N0"))
                             : UiText.Translate("Các dòng không chọn (kể cả bản dịch bạn đã sửa tay) giữ nguyên."),
             "Kết quả được lưu vào chính bản dịch này, có sao lưu và kiểm tra cấu trúc sau khi dịch.");
-        if (CsvEditorMessageBox(message, "Dịch dòng đã chọn", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        MessageBoxResult Ask() => CsvEditorMessageBox(message, "Dịch dòng đã chọn", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        // Only a selection that already holds translations overwrites anything.
+        if ((overwritten > 0 ? AppDialogService.Risky("Dịch lại", "Giữ nguyên", Ask) : Ask()) != MessageBoxResult.Yes) return;
         if (!await EnsureCsvSavedBeforeBatchAsync("Bản dịch có thay đổi chưa lưu. Lưu trước khi dịch các dòng đã chọn?")) return;
         if (string.IsNullOrWhiteSpace(_csvEditorSourceSha256) || !File.Exists(CsvEditorPath))
         {
@@ -165,7 +167,7 @@ public sealed partial class MainViewModel
             UiText.Msg("Xóa {0} dòng đã chọn khỏi bản dịch?", keys.Count.ToString("N0")),
             "Dòng bị xóa sẽ không được dịch hay bản Việt hóa, và không hiện lại khi lấy text lại từ cùng nguồn.",
             "Nguyên bản game không bị thay đổi; quyết định được ghi lại trong user_exclusions.json.");
-        if (CsvEditorMessageBox(message, "Xóa dòng đã chọn", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (AppDialogService.Risky("Xóa dòng", "Giữ lại", () => CsvEditorMessageBox(message, "Xóa dòng đã chọn", MessageBoxButton.YesNo, MessageBoxImage.Warning)) != MessageBoxResult.Yes) return;
         if (!await EnsureCsvSavedBeforeBatchAsync("Bản dịch có thay đổi chưa lưu. Lưu trước khi xóa các dòng đã chọn?")) return;
         if (string.IsNullOrWhiteSpace(_csvEditorSourceSha256) || !File.Exists(CsvEditorPath))
         {

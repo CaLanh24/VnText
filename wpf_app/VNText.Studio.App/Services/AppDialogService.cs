@@ -14,9 +14,32 @@ internal static class AppDialogService
         _ => MessageBoxResult.OK,
     };
 
-    /// <summary>Button labels with (label, result, primary, default), in footer order.</summary>
-    internal static IReadOnlyList<(string Label, MessageBoxResult Result, bool Primary, bool Default)> ButtonSpecs(MessageBoxButton buttons) => buttons switch
+    /// <summary>The two outcomes of a question whose "yes" overwrites or deletes something.</summary>
+    internal sealed record RiskyChoice(string Action, string Keep);
+
+    [ThreadStatic] private static RiskyChoice? _pendingRisk;
+    internal static RiskyChoice? PendingRisk => _pendingRisk;
+
+    /// <summary>
+    /// Runs one yes/no question that leads to an overwrite or a delete: the buttons name the outcomes, and the keeping one is highlighted and answers
+    /// Enter, Esc and the close button.  The answer is still Yes (do it) or No (keep), so the callers and their test seams are unchanged.
+    /// </summary>
+    internal static T Risky<T>(string action, string keep, Func<T> ask)
     {
+        var previous = _pendingRisk;
+        _pendingRisk = new RiskyChoice(action, keep);
+        try { return ask(); }
+        finally { _pendingRisk = previous; }
+    }
+
+    /// <summary>Button labels with (label, result, primary, default), in footer order.</summary>
+    internal static IReadOnlyList<(string Label, MessageBoxResult Result, bool Primary, bool Default)> ButtonSpecs(MessageBoxButton buttons, RiskyChoice? risk = null) => buttons switch
+    {
+        MessageBoxButton.YesNo when risk is not null => new[]
+        {
+            (risk.Action, MessageBoxResult.Yes, false, false),
+            (risk.Keep, MessageBoxResult.No, true, true),
+        },
         MessageBoxButton.YesNo => new[]
         {
             ("Không", MessageBoxResult.No, false, true),
@@ -70,7 +93,9 @@ internal static class AppDialogService
         body.Children.Add(messageBox);
         var dialog = new AppDialogWindow(owner, caption, body);
         dialog.OnDismiss = () => setResult(SafeDismissResult(buttons));
-        foreach (var (specLabel, result, primary, isDefault) in ButtonSpecs(buttons))
+        var risk = _pendingRisk;
+        _pendingRisk = null;      // used by this dialog only, never by one opened on top of it
+        foreach (var (specLabel, result, primary, isDefault) in ButtonSpecs(buttons, risk))
         {
             var label = specLabel;
             var captured = result;

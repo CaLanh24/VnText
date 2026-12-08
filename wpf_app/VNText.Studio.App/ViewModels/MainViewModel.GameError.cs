@@ -96,8 +96,8 @@ public sealed partial class MainViewModel
                 RequestCompletion(UiText.Translate("VNText Studio — Báo lỗi game"), built.Text, built.Ok ? "info" : "error");
             }
             if (revertable && blocks.Count > 0 &&
-                AppDialogService.Show(UiText.Translate("Gỡ các dòng gây lỗi khỏi bản Việt hóa trong game? Game sẽ dùng câu gốc ở những chỗ đó. Tệp được sao lưu cạnh nó, game gốc khác không bị đụng tới."),
-                    UiText.Translate("Gỡ dòng gây lỗi"), MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+                AppDialogService.Risky("Gỡ dòng lỗi", "Giữ nguyên", () => AppDialogService.Show(UiText.Translate("Gỡ các dòng gây lỗi khỏi bản Việt hóa trong game? Game sẽ dùng câu gốc ở những chỗ đó. Tệp được sao lưu cạnh nó, game gốc khác không bị đụng tới."),
+                    UiText.Translate("Gỡ dòng gây lỗi"), MessageBoxButton.YesNo, MessageBoxImage.Warning)) == MessageBoxResult.Yes)
             {
                 var done = await Task.Run(() => BugReportProcess.RunAsync(new { action = "game_error_revert", src = InputPath, blocks }));
                 AppendLog(done.Text);
