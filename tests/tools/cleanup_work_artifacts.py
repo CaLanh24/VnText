@@ -543,6 +543,14 @@ RELEASE_TASK_0116_REBASELINE_APPROVAL_2 = (
 )
 
 
+RELEASE_TASK_0150_REBASELINE_ID = "owner-direct-20261208-rebaseline-release050-c4d5864"
+RELEASE_TASK_0150_REBASELINE_PREPARED_SHA = "c4d5864cd70dfe7646c9796e0ca0a4c3880e10c2"
+RELEASE_TASK_0150_REBASELINE_APPROVAL = (
+    "Owner 2026-12-08 wrote in the DEV session that they allow deleting the old writer lock and ONE registry rebaseline for 0.1.50: ONE no-delete metadata "
+    "rebaseline of the registry epoch from the exhausted chain (active epoch-20261207-091-release049 at 16e068fd9c798c19b26f05178069706e51d29cd7) to the "
+    "registered release-0.1.50 task, for source c4d5864cd70dfe7646c9796e0ca0a4c3880e10c2 or its descendants, to build, verify and publish 0.1.50. Retain the 8 GiB "
+    "project cap, 11 GiB shared cap, no user-data or history deletion and no guard relaxation. This single-use authority is consumed by the first applied rebaseline."
+)
 RELEASE_TASK_0141_REBASELINE_ID = "owner-direct-20261128-rebaseline-release041-927eff0"
 RELEASE_TASK_0141_REBASELINE_PREPARED_SHA = "927eff0427f71788636ede657f2544ab8a9e500e"
 RELEASE_TASK_0141_REBASELINE_APPROVAL = (
@@ -640,10 +648,14 @@ def _task_scope_path(root, task_id, version):
 
 
 def _rebaseline_prior_task_allowed(previous_task, target_task, authorization_id):
-    return previous_task == target_task or (authorization_id == RELEASE_TASK_0141_REBASELINE_ID and previous_task == RELEASE_TASK_0140_BUDGET_ID and target_task == RELEASE_TASK_0141_BUDGET_ID) or (authorization_id == RELEASE_TASK_0133_REBASELINE_ID and previous_task == RELEASE_TASK_0133_BUDGET_ID and target_task == RELEASE_TASK_0133_BUDGET_ID) or (authorization_id == RELEASE_TASK_0127_REBASELINE_ID and previous_task == RELEASE_TASK_0126_BUDGET_ID and target_task == RELEASE_TASK_0127_BUDGET_ID) or (authorization_id == DEV_RESOURCES_REBASELINE_ID and previous_task == RELEASE_TASK_015_BUDGET_ID and target_task == DEV_RESOURCES_TASK_ID) or (
+    return previous_task == target_task or (authorization_id == RELEASE_TASK_0150_REBASELINE_ID and previous_task == RELEASE_TASK_0149_BUDGET_ID and target_task == RELEASE_TASK_0150_BUDGET_ID) or (authorization_id == RELEASE_TASK_0141_REBASELINE_ID and previous_task == RELEASE_TASK_0140_BUDGET_ID and target_task == RELEASE_TASK_0141_BUDGET_ID) or (authorization_id == RELEASE_TASK_0133_REBASELINE_ID and previous_task == RELEASE_TASK_0133_BUDGET_ID and target_task == RELEASE_TASK_0133_BUDGET_ID) or (authorization_id == RELEASE_TASK_0127_REBASELINE_ID and previous_task == RELEASE_TASK_0126_BUDGET_ID and target_task == RELEASE_TASK_0127_BUDGET_ID) or (authorization_id == DEV_RESOURCES_REBASELINE_ID and previous_task == RELEASE_TASK_015_BUDGET_ID and target_task == DEV_RESOURCES_TASK_ID) or (
         authorization_id == RELEASE_TASK_0117_REBASELINE_ID and previous_task == RELEASE_TASK_0116_BUDGET_ID and target_task == RELEASE_TASK_0117_BUDGET_ID)
 
 def _rebaseline_versions_match(previous_sha, target_sha, target_version, authorization_id):
+    if authorization_id == RELEASE_TASK_0150_REBASELINE_ID:
+        return (target_version == "0.1.50" and _git_version_at(previous_sha) == "0.1.49"
+                and _git_version_at(target_sha) == "0.1.50"
+                and _git_is_ancestor(RELEASE_TASK_0150_REBASELINE_PREPARED_SHA, target_sha))
     if authorization_id == RELEASE_TASK_0141_REBASELINE_ID:
         return (target_version == "0.1.41" and _git_version_at(previous_sha) == "0.1.40"
                 and _git_version_at(target_sha) == "0.1.41"
@@ -1101,6 +1113,7 @@ RELEASE_TASK_014_EPOCH_REBASELINE_APPROVAL_3 = (
 )
 # authorization_id -> (release task, release version, exact authority statement)
 EPOCH_REBASELINE_AUTHORIZATIONS = {
+    RELEASE_TASK_0150_REBASELINE_ID: (RELEASE_TASK_0150_BUDGET_ID, "0.1.50", RELEASE_TASK_0150_REBASELINE_APPROVAL),
     RELEASE_TASK_0141_REBASELINE_ID: (RELEASE_TASK_0141_BUDGET_ID, "0.1.41", RELEASE_TASK_0141_REBASELINE_APPROVAL),
     RELEASE_TASK_0133_REBASELINE_ID: (RELEASE_TASK_0133_BUDGET_ID, "0.1.33", RELEASE_TASK_0133_REBASELINE_APPROVAL),
     RELEASE_TASK_0127_REBASELINE_ID: (RELEASE_TASK_0127_BUDGET_ID, "0.1.27", RELEASE_TASK_0127_REBASELINE_APPROVAL),
