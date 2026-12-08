@@ -26,6 +26,10 @@ def main(argv: list[str]) -> int:
         exe, payload = Path(tmp) / "ResourceDump.exe", Path(tmp) / "Payload.zip"
         subprocess.run([str(CSC), "/nologo", "/target:exe", f"/out:{exe}", str(source)], check=True)
         subprocess.run([str(exe), str(setup), str(payload)], check=True, timeout=600)
+        sys.path.insert(0, str(source.parent))
+        import package_installer
+
+        package_installer.verify(payload)      # raises on a wrong inventory or hash
         out.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(payload) as z:
             z.extractall(out)

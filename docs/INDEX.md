@@ -34,6 +34,7 @@
 | Tài liệu | Vai trò / disposition |
 |---|---|
 | [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | HƯỚNG DẪN — chỉ đọc khi chạm owner tương ứng |
+| [docs/NEW_MACHINE.md](NEW_MACHINE.md) | HƯỚNG DẪN — clone máy mới, `setup.cmd`, các bước `release/release.py`, sổ phát hành |
 | [docs/DEVELOPMENT.md](DEVELOPMENT.md) | HƯỚNG DẪN — chỉ đọc khi chạm owner tương ứng |
 | [docs/DEV_VM_PLAN.md](DEV_VM_PLAN.md) | DEFERRED — không provision VM từ tài liệu này |
 | [release/README.md](../release/README.md) | HƯỚNG DẪN — chỉ đọc khi chạm owner tương ứng |

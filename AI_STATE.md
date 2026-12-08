@@ -4,15 +4,21 @@
 **Registry:** epoch `epoch-20261208-092-rb-release050` (rebaseline một lần do Owner duyệt trực tiếp); chuỗi chuyển thường lại có 8 bước.
 **Trước đó:** 0.1.49 (không mất bản dịch) và các bản cũ hơn — xem docs release.
 
-**Việc nối tiếp, đang làm (Owner qua Brain 2026-12-08):** clone sạch + một lệnh thiết lập là tiếp tục được ở máy mới.
-Gồm: đưa script phát hành ngoài repo vào repo (tham số hóa); tự tải + kiểm hash Python/.NET/model/Ren'Py SDK; cách nối tiếp sổ epoch mà không commit nguyên khối và không sửa tay (đổi quy tắc epoch/evidence thì nêu phương án trước);
-repo công khai nên quét bí mật/đường dẫn/tên game trước khi push; hai tệp bí mật Owner tự chép USB vào `%USERPROFILE%/.vntext-secrets/` (lệnh thiết lập chỉ kiểm tồn tại/đúng dạng, không in); ghi thành lệ cuối đợt là commit + push (đã ghi AGENTS.md, Owner duyệt 2026-12-08);
-nghiệm thu bằng clone sạch ở thư mục khác tới mức dựng được candidate.
+**Làm tiếp ở máy khác:** clone + chép `.vntext-secrets` + `setup.cmd`; phát hành bằng `release/release.py`. Hướng dẫn: [docs/NEW_MACHINE.md](docs/NEW_MACHINE.md).
+
+## Quyết định bền (không nằm ở AGENTS.md)
+
+- Hai vai: Brain/PM lập kế hoạch và nghiệm thu, một DEV viết source. Mỗi vai là một phiên Claude Code; máy mới thì Owner mở phiên mới và đọc tệp này.
+- DEV mặc định Sonnet; chỉ đề xuất Opus khi hai vòng chẩn đoán liên tiếp không thu hẹp nguyên nhân hoặc quyết định dễ mất dữ liệu/hỏng đường cập nhật. Không tự đổi model.
+- Quyền ngoài quyền thường trực (xóa dữ liệu, sửa sổ epoch, rebaseline, đổi kiến trúc) cần Owner nói trực tiếp trong phiên làm việc đó; lời kể lại qua phiên khác không đủ.
+- Không viết lại bằng Rust. Máy cũ 8 GB RAM: chạy tuần tự.
+- Script lái giao diện chỉ gửi chuột/phím khi chắc cửa sổ đích là tiến trình đang kiểm; điền đường dẫn bằng thông điệp tới ô nhập, không gõ.
+- Trả lời Owner bằng tiếng Việt, ngắn, kết luận trước.
 
 ## Điều còn hiệu lực từ các checkpoint trước
 
-- **Writer:** DEV cố định là phiên "Dev" (`local_5bb2cdc3-cfd5-4f74-b1e3-4e11d68cceb1`); Brain/PM là phiên "PM". Không writer song song.
-- **Công cụ UI native:** agent-desktop v1.0.2 tại `C:/Users/VNTextDev/.codex/tools/agent-desktop/v1.0.2/agent-desktop.exe` (gọi bằng đường dẫn tuyệt đối, quy tắc ở `ROUTING.md` thư mục cha). Dùng trước Computer Use.
+- **Writer:** một DEV cố định; không writer song song.
+- **Công cụ UI native:** gate đóng gói dùng UI Automation trong `release/ui/`. agent-desktop (tùy chọn, không đi theo repo, `setup.cmd` không cài) chỉ có trên máy đã cài nó.
 - **Bằng chứng theo hành trình:** `tests/tools/journey_check.py`, `vntext/bug_report.py`, `tests/tools/synth_from_report.py`; nhãn ẩn danh (`corpus-*`), không tên game.
 - **Còn mở từ trước (chưa chạy):** journey Unity v22+ `--grow` thật (dừng vì RAM 8 GB); cỡ chữ Ren'Py chưa kiểm bằng mắt trong game chạy thật; tối ưu extract game rất lớn (~5 phút cho ~240 nghìn dòng); `test_renpy_roundtrip` (cổng glyph từ chối bản dịch còn CJK) chờ Owner quyết.
 - **Ngân sách:** `release/budget_policy.json` giữ nguyên (1 GiB). Dọn tổng 2026-11-25 xóa 1.143 mục DISPOSABLE (0,48 GB, terminal PASS; báo cáo vẫn REVIEW_REQUIRED vì 35.491 cold-MISSING — đúng thiết kế, không chặn xóa nữa); build tạm `DEV_RUN/obj`, `*/patch_installer_publish` đã xóa. Non-exempt còn ~1,3 GB, toàn là bằng chứng (`TEST_RUN/agent-evidence` 418 MB, `artifact-registry-epochs` 454 MB, `renpy-three-game-qa` 169 MB). Owner 2026-11-26 chọn GIỮ, không rà/xóa thêm. Hệ quả: `run_with_cleanup.py` và các test tạo workspace Ren'Py từ chối chạy vì quota (≈75 test full suite, gồm `test_renpy_roundtrip`) cho tới khi có chỗ hoặc một release task cấp ngân sách tạm; gate public (`audit_gates.py --group public`) không bị ảnh hưởng.

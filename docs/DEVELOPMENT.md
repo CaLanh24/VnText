@@ -1,5 +1,7 @@
 # Phát triển VNText Studio
 
+Máy mới: chạy `setup.cmd` theo [NEW_MACHINE.md](NEW_MACHINE.md); các mục dưới là chi tiết khi cần làm tay.
+
 > Hướng dẫn environment/build, không phải checkpoint task. Agent bắt đầu ở [AGENTS](../AGENTS.md) và [AI_STATE](../AI_STATE.md); tra chủ đề ở [INDEX](INDEX.md).
 
 Quy trình dành cho clone public mới trên Windows x64; không cần repo private,
