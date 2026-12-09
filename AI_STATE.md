@@ -1,11 +1,11 @@
-# Current checkpoint — Đã phát hành 0.1.50, 2026-12-08
+# Current checkpoint — Đã phát hành 0.1.51, 2026-12-09
 
-**Release 0.1.50:** tag `v0.1.50` = `fb289f66eb27ed547964f199cfc52b36acc675ea`; https://github.com/CaLanh24/VnText/releases/tag/v0.1.50; digest 5/5 khớp; cập nhật 0.1.49→0.1.50: 7347 tệp, 0 lệch; gate bản đóng gói sáng + tối đạt. Chi tiết + NOT_PROVEN: `docs/RELEASE_0.1.50.md`; evidence `TEST_RUN/agent-evidence/release-0.1.50/`.
-**Registry:** epoch `epoch-20261208-092-rb-release050` (rebaseline một lần do Owner duyệt trực tiếp); chuỗi chuyển thường lại có 8 bước.
-**Trước đó:** 0.1.49 (không mất bản dịch) và các bản cũ hơn — xem docs release.
+**Release 0.1.51:** tag `v0.1.51` = `092eb65788b2e358951b5bf84f0552927356af15`; https://github.com/CaLanh24/VnText/releases/tag/v0.1.51; digest 5/5 khớp; cập nhật 0.1.50→0.1.51: 7347 tệp, 0 lệch; gate bản đóng gói sáng + tối đạt; full regression 1840 test, 0 lỗi, 9 skip. Chi tiết + NOT_PROVEN: `docs/RELEASE_0.1.51.md`; evidence `TEST_RUN/agent-evidence/release-0.1.51/`.
+**Registry:** epoch `epoch-20261209-093-release0151` (chuyển thường, bước 1/8 kể từ rebaseline 0.1.50).
+**Trước đó:** 0.1.50 (nút giữ an toàn là nút nổi bật) và các bản cũ hơn — xem docs release.
 
 **Làm tiếp ở máy khác:** clone + chép `.vntext-secrets` + `setup.cmd`; phát hành bằng `release/release.py`. Hướng dẫn: [docs/NEW_MACHINE.md](docs/NEW_MACHINE.md).
-Đã tập trên clone sạch (2026-12-08, cùng máy): thiết lập, cổng công khai, `epoch` khởi tạo mới, `baselines`, `publish`, `update-test` (7276 tệp, 0 lệch), `gate`, `cleanup`, `bump` + chuyển epoch. Chưa chứng minh: máy thứ hai thật; đường winget cài .NET 8/GitHub CLI; bước `github` của `release.py`. Bản dựng từ clone khác 0.1.50 công khai ở 72 tệp gói PyInstaller thừa (nay không còn) và các tệp nhúng đường dẫn/mã commit.
+Đã tập trên clone sạch (2026-12-08, cùng máy): thiết lập, cổng công khai, `epoch` khởi tạo mới, `baselines`, `publish`, `update-test` (7276 tệp, 0 lệch), `gate`, `cleanup`, `bump` + chuyển epoch. Chưa chứng minh: máy thứ hai thật; đường winget cài .NET 8/GitHub CLI. Bước `github` đã chạy thật ở 0.1.51 (máy gốc). Bản dựng từ clone khác 0.1.50 công khai ở 72 tệp gói PyInstaller thừa (nay không còn) và các tệp nhúng đường dẫn/mã commit.
 
 **Bộ test (clone sạch, đã dựng bộ cài bản Việt hóa):** 9 test đỏ ngày 2026-12-09 đã chẩn đoán và sửa trong 0.1.51 (3 lỗi người dùng gặp được, còn lại là test sai/lỗi thời/do console) — xem [RELEASE_0.1.51](docs/RELEASE_0.1.51.md). SKIP còn lại là điều kiện ngoài repo, ghi ở TEST_MATRIX.
 

@@ -16,3 +16,9 @@ Lưu ý: phông tự chọn không được app lưu giữa các lần mở. B�
   Harness nay dựng giống Setup; câu chữ trang cuối cập nhật theo 0.1.47.
 - `test_owner_report_0136`: cấm đường dẫn trong bản xem trước, trong khi 0.1.42 cố ý ghi nơi lưu gói; nay chỉ cho đúng một dòng đó.
 - `test_artifact_write_policy`: do `test_ux_0147` dùng đường dẫn tuyệt đối làm dữ liệu giả.
+
+## Đã phát hành (2026-12-09)
+Tag `v0.1.51` = `092eb65788b2e358951b5bf84f0552927356af15`; Setup sha256 `7633f4f458cfbab25e54f3412c3357f089cb1ff71a67337723c046c8ab37273c` (287,320,064 B); mã băm GitHub của 5 tệp khớp tệp cục bộ.
+Cập nhật 0.1.50→0.1.51 đọc lại: 7347 tệp, 0 sai lệch, dữ liệu người dùng giữ nguyên. App đóng gói (sáng và tối, fixture 3 dòng): hộp hỏi lấy lại text của 0.1.50 vẫn đúng.
+Full regression trên clone sạch của đúng commit này: 1840 test, 0 failure, 0 error, 9 skip (điều kiện ở TEST_MATRIX).
+Chưa chứng minh trên bản đóng gói: ba sửa đổi của bản này (chỉ chạy từ source: test Ren'Py, bộ cài bản Việt hóa thật, harness WPF).

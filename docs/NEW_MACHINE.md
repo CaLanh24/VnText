@@ -17,7 +17,7 @@ git clone https://github.com/CaLanh24/VnText.git C:\v
 C:\v\setup.cmd
 ```
 
-4. Một lần duy nhất, trước khi push hoặc phát hành: `gh auth login`.
+4. Một lần duy nhất, trước khi push hoặc phát hành: `gh auth login`. Gắn thẻ phát hành còn cần danh tính Git: máy chưa khai thì đặt `GIT_COMMITTER_NAME` và `GIT_COMMITTER_EMAIL` cho phiên chạy.
 
 `setup.cmd` cài .NET 8 SDK và GitHub CLI bằng winget nếu thiếu (Windows có thể hỏi quyền quản trị); mọi thứ khác nằm trong `.dev-env`
 (Python 3.12.10 của python.org giải nén tại chỗ, gói Python theo lock có hash trong `.venv` để sửa/test và `release-venv` để đóng gói,
