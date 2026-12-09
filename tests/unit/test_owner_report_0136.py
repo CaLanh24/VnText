@@ -259,7 +259,7 @@ class OwnerReport0136(unittest.TestCase):
         self.assertGreaterEqual(verification["prior_overlay_rewritten"], 2)
 
     def test_issue6_send_preview_no_longer_says_the_bundle_was_not_sent(self):
-        from vntext.bug_report_cli import run
+        from vntext.bug_report_cli import SAVED_NOTE, run
         out = self.root / "bug-reports"
         manual = run({"src": str(self.game), "out": str(out)})
         for_send = run({"src": str(self.game), "out": str(out), "for_send": True})
@@ -267,7 +267,10 @@ class OwnerReport0136(unittest.TestCase):
         self.assertIn("CHƯA được gửi", manual["summary"])
         self.assertNotIn("CHƯA được gửi", for_send["summary"])
         self.assertIn("chỉ được gửi khi bạn bấm Có", for_send["summary"])
-        self.assertNotIn(str(self.root), for_send["summary"])
+        # Since 0.1.42 the preview ends by naming where the package was saved on this computer; no other line may carry a local path.
+        saved = SAVED_NOTE.format(path=for_send["path"])
+        self.assertEqual(1, for_send["summary"].count(saved))
+        self.assertNotIn(str(self.root), for_send["summary"].replace(saved, ""))
 
 
 if __name__ == "__main__":

@@ -779,6 +779,20 @@ class WpfWorkflowTests(unittest.TestCase):
         for guard in ('throw new InvalidDataException(UiText.Msg("Bản xem lại ảnh vượt 2 MiB."));', "document.Regions.Count > 500", "mã kiểm tra của bản xem lại không khớp", "region.Approved = false;"):
             self.assertIn(guard, image_vm)
 
+    def test_every_translated_binding_is_re_read_on_a_language_switch(self):
+        """A converter binding keeps the old language until its property is raised again."""
+        app = ROOT / "wpf_app" / "VNText.Studio.App"
+        bound = set()
+        for xaml in app.glob("*.xaml"):
+            bound.update(re.findall(r"\{Binding (?:Path=)?(\w+)[^{}]*Converter=\{StaticResource UiTextDynamic\}", xaml.read_text(encoding="utf-8-sig")))
+        source = "".join(path.read_text(encoding="utf-8-sig") for path in (app / "ViewModels").glob("*.cs"))
+        raised = set()
+        for method in ("RefreshLocalizedOptions", "RaisePatchFont"):          # the second is called by the first
+            body = source[source.index(f"void {method}()"):]
+            raised.update(re.findall(r"nameof\((\w+)\)", body[:re.search(r"\r?\n    }", body).start()]))
+        self.assertGreater(len(bound), 30)
+        self.assertEqual(set(), bound - raised - {"IssueDisplay"})              # IssueDisplay is a row property, re-read by row.RaiseLanguageText()
+
     def test_ocr_workspace_text_is_fully_covered_by_the_english_catalog_without_touching_user_data(self):
         app = ROOT / "wpf_app" / "VNText.Studio.App"
         panel = (app / "Controls" / "ImageWorkspacePanel.xaml").read_text(encoding="utf-8")

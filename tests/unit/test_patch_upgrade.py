@@ -76,7 +76,7 @@ class PatchUpgradeTests(unittest.TestCase):
             layouts.LAYOUTS["loose_rpy"][0](game)
             for folder in ("renpy", "lib"):
                 (game / folder).mkdir(exist_ok=True)
-            (game / "game" / "script.rpy").write_text('define e = Character("Eileen")\nlabel start:\n    e "Hello there."\n    "A second line."\n    return\n',
+            (game / "game" / "script.rpy").write_text('define e = Character("Eileen")\nlabel start:\n    e "Hello there."\n    "A second line."\n    menu:\n        "Go left":\n            pass\n    return\n',
                                                       encoding="utf-8")
             original = _tree(game)
             out_a = base / "package-a"
@@ -84,19 +84,23 @@ class PatchUpgradeTests(unittest.TestCase):
             run_extract_task(str(game), str(out_a), "deep", "balanced", False, renpy_sdk_path=str(SDK), renpy_sdk_action="existing",
                              progress=lambda *_: None, log=lambda *_: None, complete=done.append)
             self.assertEqual("COMPLETE", done[-1].get("extract_status"), done[-1])
-            fill(out_a / "translation.csv", lambda s: "Xin chào." if s.startswith("Hello") else "Dòng thứ hai.")
+            fill(out_a / "translation.csv", lambda s: "Xin chào." if s.startswith("Hello") else "Đi bên trái" if s == "Go left" else "Dòng thứ hai.")
             patch_a = build(game, out_a)
             run_cli("install", patch_a, game)
             with_a = _tree(game, skip_receipt=True)
 
             out_b = base / "package-b"
             shutil.copytree(out_a, out_b, ignore=shutil.ignore_patterns("Patch_*", ".patch-build", ".mt"))
-            fill(out_b / "translation.csv", lambda s: "Chào bạn." if s.startswith("Hello") else "Dòng hai.")
+            fill(out_b / "translation.csv", lambda s: "Chào bạn." if s.startswith("Hello") else "Rẽ trái" if s == "Go left" else "Dòng hai.")   # a changed menu choice too
             patch_b = build(game, out_b)                 # built from the game WITH patch A installed
             run_cli("install", patch_b, game)            # one-step upgrade over A
             overlay = (game / "game" / "tl" / "vietnamese" / "vntext.rpy").read_text(encoding="utf-8")
             self.assertIn("Chào bạn.", overlay)
             self.assertNotIn("Xin chào.", overlay)
+            self.assertIn("Rẽ trái", overlay)
+            self.assertNotIn("Đi bên trái", overlay)
+            blocks = [line for line in overlay.splitlines() if line.startswith("translate vietnamese start_")]
+            self.assertEqual(sorted(set(blocks)), sorted(blocks), "patch A's blocks were carried into patch B")
             run_cli("uninstall", patch_b, game)          # back to exactly patch A
             self.assertEqual(with_a, _tree(game, skip_receipt=True))
             run_cli("restore-original", patch_b, game)   # and to the original game, from B's package and the receipt alone (A's package is gone in the app)

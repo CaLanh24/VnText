@@ -1203,7 +1203,7 @@ internal static class ResourceHarness
 
     static int Main(string[] args)
     {
-        Console.OutputEncoding = new System.Text.UTF8Encoding(false);
+        Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), new System.Text.UTF8Encoding(false)) { AutoFlush = true });
         var setup = Assembly.LoadFrom(args[0]).GetType("Setup", true);
         var statics = BindingFlags.NonPublic | BindingFlags.Static;
         run = setup.GetMethod("RunResourceWorker", statics);
@@ -1334,7 +1334,9 @@ internal static class ResourceHarness
             cancel.PerformClick();                                                       // Skip
             Application.DoEvents();
             Require((int)page.GetValue(wizard) == 6, "Skip did not reach the final page");
-            Require(!doneNotes.Text.Contains(vietnamese ? "đã sẵn sàng." : "are ready.") && doneNotes.Text.Contains(vietnamese ? "chưa sẵn sàng" : "not ready"), "the final page claims ready resources after a failure: " + doneNotes.Text);
+            // 0.1.47 wording: the page says the install is LIMITED, lists what is missing and where to prepare it again.
+            Require(!doneNotes.Text.Contains(vietnamese ? "đã sẵn sàng." : "are ready.") && doneNotes.Text.Contains(vietnamese ? "GIỚI HẠN, còn thiếu:" : "LIMITED features; still missing:")
+                && doneNotes.Text.Contains("→") && doneNotes.Text.Contains(vietnamese ? "Cài đặt › Dữ liệu" : "Settings › Data"), "the final page claims ready resources after a failure: " + doneNotes.Text);
             wizardType.GetField("resourcesReady", instance).SetValue(wizard, true);
             wizardType.GetMethod("ShowDone", instance).Invoke(wizard, null);
             Require(doneNotes.Text.Contains(vietnamese ? "đã sẵn sàng." : "are ready."), "the final page does not report ready resources after success");
@@ -1416,14 +1418,16 @@ internal static class ResourceHarness
 }
 """, encoding="utf-8")
             harness = work / "resource_harness.exe"
-            built_harness = subprocess.run([str(csc), "/nologo", "/target:exe", f"/out:{harness}", "/reference:System.Windows.Forms.dll", "/reference:System.Drawing.dll", "/reference:System.Web.Extensions.dll", "/reference:System.IO.Compression.dll", str(harness_source)], capture_output=True, text=True, timeout=90)
+            # winexe like the real Setup: .NET Framework takes the worker's stdin encoding from the parent's console, and a console harness run from a
+            # UTF-8 console (code page 65001) would send a byte-order mark that the console-less Setup never sends.
+            built_harness = subprocess.run([str(csc), "/nologo", "/target:winexe", f"/out:{harness}", "/reference:System.Windows.Forms.dll", "/reference:System.Drawing.dll", "/reference:System.Web.Extensions.dll", "/reference:System.IO.Compression.dll", str(harness_source)], capture_output=True, text=True, timeout=90)
             self.assertEqual(0, built_harness.returncode, built_harness.stdout + built_harness.stderr)
             tools = ROOT / ".dev-env" / "tools"
             have_cache = (tools / "renpy-8.5.3" / "renpy.py").is_file() and (ROOT / ".dev-env" / "cache" / "models" / "opus-mt-en-vi-int8" / "model.bin").is_file()
             from tests.lib.dev_environment import worker_python as configured_worker_python
             venv_python = configured_worker_python()
             worker_python = str(venv_python) if venv_python.is_file() else sys.executable
-            run = subprocess.run([str(harness), str(setup_exe), worker_python, str(fake), str(ROOT), str(work), str(tools) if have_cache else ""], capture_output=True, text=True, timeout=420, stdin=subprocess.DEVNULL, cwd=str(work))
+            run = subprocess.run([str(harness), str(setup_exe), worker_python, str(fake), str(ROOT), str(work), str(tools) if have_cache else ""], capture_output=True, encoding="utf-8", errors="replace", timeout=420, stdin=subprocess.DEVNULL, cwd=str(work))
             self.assertEqual(0, run.returncode, run.stdout + run.stderr)
             for marker in ("RES success PASS", "RES failure keeps the readable reason PASS", "RES graceful cancel PASS", "RES stubborn worker is killed and reported cancelled PASS",
                            "RES worker crash PASS", "RES silent worker PASS", "RES foreign task id is ignored PASS", "RES worker layout and environment PASS",

@@ -29,7 +29,7 @@ class Ux0147(unittest.TestCase):
             result = renpy_status_cli.run()
             self.assertTrue(result["ok"])
             self.assertFalse(result["ready"])
-        sdk = mock.Mock(root=Path("C:/tools/renpy"))
+        sdk = mock.Mock(root=Path("tools") / "renpy")
         with mock.patch("vntext.renpy_toolchain.managed_sdk", return_value=sdk):
             self.assertTrue(renpy_status_cli.run()["ready"])
 

@@ -48,6 +48,7 @@ public sealed partial class MainViewModel
         foreach (var option in CsvFilterModes.Options.Concat(CsvBulkScopeOptions)) option.RefreshLabel();
         Raise(nameof(HeroTitle)); Raise(nameof(HeroHint)); Raise(nameof(SelectedTab));
         RaiseImageLanguageText();
+        Raise(nameof(ExtractRunLabel)); Raise(nameof(RenpyToolNoticeText)); Raise(nameof(CsvElsewhereNote)); Raise(nameof(CsvEditorNoMatchText));
         Raise(nameof(CsvCheckedText)); Raise(nameof(CsvToolsToggleText));
         if (_csvEditorRows.Count <= 50000) foreach (var row in _csvEditorRows) row.RaiseLanguageText();
         Raise(nameof(PatchInstallInstructions)); Raise(nameof(PatchProgressElapsed)); Raise(nameof(TranslateProgressElapsed)); Raise(nameof(ExtractProgressElapsed)); Raise(nameof(ExtractProgressHeading)); Raise(nameof(GlossaryStatus)); Raise(nameof(PatchProgressStep)); Raise(nameof(PatchProgressItem)); Raise(nameof(PatchProgressEta)); Raise(nameof(TranslateProgressStep)); Raise(nameof(TranslateProgressItem)); Raise(nameof(TranslateProgressEta)); Raise(nameof(ExtractProgressStep)); Raise(nameof(ExtractProgressItem)); Raise(nameof(ExtractProgressEta));

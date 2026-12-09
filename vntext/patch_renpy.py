@@ -99,7 +99,7 @@ def _inventory_target_language_mappings(
                 f"{path}: {exc}; no overlay was written."
             ) from exc
 
-    return _read_existing_string_mappings(root, language)
+    return _read_existing_string_mappings(root, language, owned)
 
 
 def _say_line(entry: dict, translation: str) -> str:
@@ -421,6 +421,7 @@ def _publish_overlay_pair(
 def _read_existing_string_mappings(
     root: Path,
     language: str,
+    owned: set[Path] = frozenset(),
 ) -> tuple[dict[tuple[str, str], dict[str, object]], dict[Path, str]]:
     """Read exact target mappings already present in the game copy."""
 
@@ -433,7 +434,7 @@ def _read_existing_string_mappings(
         (
             path
             for path in target_root.rglob("*")
-            if path.is_file() and path.suffix.casefold() in {".rpy", ".rpym"}
+            if path.is_file() and path.suffix.casefold() in {".rpy", ".rpym"} and path.resolve() not in owned
         ),
         key=lambda path: path.relative_to(root).as_posix(),
     )
@@ -788,6 +789,7 @@ def apply_renpy_translation_package(csv_path: str, manifest_path: str, game_root
     # the Vietnamese wording of the built-in table for the ones this game uses; a string the table does not know stays English and is counted.
     common_ui_written = 0
     common_ui_untranslated = 0
+    common_identities: set[tuple[str, str]] = set()      # from the built-in table, not from the person's rows: they never make a patch on their own
     try:
         common_doc = json.loads((Path(csv_path).parent / "renpy_engine_common_exclusions.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -803,10 +805,11 @@ def apply_renpy_translation_package(csv_path: str, manifest_path: str, game_root
         if common_vi and not _common_markup_problem(common_source, common_vi):
             if identity not in requested_strings:
                 requested_strings[identity] = common_vi
+                common_identities.add(identity)
                 common_ui_written += 1
         elif identity not in requested_strings:
             common_ui_untranslated += 1
-    if not dialogues and not requested_strings:
+    if not dialogues and not requested_strings.keys() - common_identities:
         # Every row was omitted (untranslated / unsafe): there is nothing to write.  Never emit an empty overlay that could read back as a patch.
         raise RenPyPatchError("Không có dòng nào đủ điều kiện để đưa vào bản Việt hóa (chưa có dòng nào được dịch và qua kiểm tra); không tạo bản Việt hóa rỗng. [no translated eligible rows: " + json.dumps(omitted_by_reason, sort_keys=True) + "]")
     for archive_path, expected_hash in archive_identities.items():
@@ -882,10 +885,12 @@ def apply_renpy_translation_package(csv_path: str, manifest_path: str, game_root
     _verify_existing_snapshots(existing_snapshots)
     strings: dict[tuple[str, str], str] = {}
     already_satisfied: dict[tuple[str, str], dict[str, object]] = {}
+    own_strings_kept = False                              # at least one of the person's rows goes in (new, rewritten or already there)
     for identity, translation in requested_strings.items():
         existing = existing_strings.get(identity)
         if existing is None:
             strings[identity] = translation
+            own_strings_kept = own_strings_kept or identity not in common_identities
             continue
         if existing["translation"] != translation:
             if Path(str(existing["path"])).resolve() == prior_overlay_path:
@@ -894,6 +899,7 @@ def apply_renpy_translation_package(csv_path: str, manifest_path: str, game_root
                         "Game đang có bản Việt hóa VNText cài trước đó với bản dịch khác cho cùng chuỗi giao diện. Hãy mở 'Cài trong VNText' → 'Gỡ và hoàn nguyên' "
                         "(hoặc 'Về bản gốc sạch') rồi tạo bản Việt hóa lại. Ren'Py string mapping conflict")
                 prior_rewrites[int(existing["new_line"])] = (existing["translation"], f"    new {_quote(translation)}")
+                own_strings_kept = own_strings_kept or identity not in common_identities
                 continue
             for entry in entries:
                 locator = entry.get("locator") if isinstance(entry.get("locator"), dict) else {}
@@ -902,10 +908,12 @@ def apply_renpy_translation_package(csv_path: str, manifest_path: str, game_root
                     _omit_conflict(entry, str(existing["path"]))
             continue
         already_satisfied[identity] = existing
-    if not dialogues and not strings and not already_satisfied and not prior_rewrites:
+        own_strings_kept = own_strings_kept or identity not in common_identities
+    if not dialogues and not own_strings_kept:
         raise RenPyPatchError(
             "Không tạo bản Việt hóa: mọi dòng đã dịch đều đã có bản dịch tiếng Việt KHÁC sẵn trong game (" + ", ".join(sorted(conflict_files)) + "); "
             "VNText giữ nguyên bản có sẵn và không tạo bản Việt hóa rỗng. [existing_translation_conflict: " + str(len(conflict_keys)) + "]")
+    own_satisfied = len(already_satisfied.keys() - common_identities)     # the report counts the person's lines; the table's strings are reported apart
     target = output / "COPY_TO_GAME_ROOT" / "game" / "tl" / "vietnamese" / "vntext.rpy"
     activation = output / "COPY_TO_GAME_ROOT" / "game" / "zzz_vntext_vietnamese.rpy"
     if target == root or root in target.parents or activation == root or root in activation.parents:
@@ -1137,7 +1145,7 @@ def apply_renpy_translation_package(csv_path: str, manifest_path: str, game_root
                 False,
                 str(exc),
                 records=verification_records,
-                already_satisfied=len(already_satisfied) + len(dialogues) - len(new_dialogues) - len(rewritten_ids),
+                already_satisfied=own_satisfied + len(dialogues) - len(new_dialogues) - len(rewritten_ids),
             )
             verification["review_only_skipped"] = excluded_review_only
             verification["omitted_by_reason"] = dict(omitted_by_reason)
@@ -1153,7 +1161,7 @@ def apply_renpy_translation_package(csv_path: str, manifest_path: str, game_root
         raise
     report = [
         "patched_lines: " + str(len(new_dialogues) + len(strings)),
-        "already_satisfied: " + str(len(already_satisfied) + len(dialogues) - len(new_dialogues) - len(rewritten_ids)),
+        "already_satisfied: " + str(own_satisfied + len(dialogues) - len(new_dialogues) - len(rewritten_ids)),
         "review_only_skipped: " + str(excluded_review_only),
         "omitted_ineligible: " + json.dumps(omitted_by_reason, sort_keys=True),
         "RENPY native overlay written",
@@ -1165,7 +1173,7 @@ def apply_renpy_translation_package(csv_path: str, manifest_path: str, game_root
         verification_entries,
         True,
         records=verification_records,
-        already_satisfied=len(already_satisfied) + len(dialogues) - len(new_dialogues) - len(rewritten_ids),
+        already_satisfied=own_satisfied + len(dialogues) - len(new_dialogues) - len(rewritten_ids),
     )
     verification["review_only_skipped"] = excluded_review_only
     verification["omitted_by_reason"] = dict(omitted_by_reason)
