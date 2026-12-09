@@ -424,20 +424,20 @@ def observed_run(csv_path, *args, **kwargs):
             values = self.translate_many([text])
             return values[0] if values else text
         def translate_many(self, texts):
-            entered = time.monotonic()
+            entered = time.perf_counter()        # system-wide and fine-grained: monotonic ticks every 15.6 ms before 3.13, so a short call measured 0.0
             if not marker.exists():
                 marker.write_text(json.dumps({"entered": entered}), encoding="utf-8")
             hold_deadline = time.monotonic() + 90
             while not release_path.exists() and time.monotonic() < hold_deadline:
                 time.sleep(0.005)
-            started = time.monotonic()
+            started = time.perf_counter()
             values = []
             try:
                 values = real.translate_many(texts)
                 return values
             finally:
                 timing_path.write_text(json.dumps({"entered": entered, "released": release_path.exists(), "inference_started": started,
-                                                   "returned": time.monotonic(), "inputs": len(texts), "translated": len(values),
+                                                   "returned": time.perf_counter(), "inputs": len(texts), "translated": len(values),
                                                    "changed": sum(1 for a, b in zip(texts, values) if a != b)}), encoding="utf-8")
     kwargs["model_adapter"] = ObservedAdapter()
     return original(csv_path, *args, **kwargs)
@@ -496,7 +496,7 @@ raise SystemExit(main())
             self.assertTrue(marker.is_file(), f"worker did not enter the real CT2 adapter call; events={observed[-8:]}")
             entered_at = float(json.loads(marker.read_text(encoding="utf-8"))["entered"])
 
-            cancel_sent_at = time.monotonic()
+            cancel_sent_at = time.perf_counter()
             proc.stdin.write(json.dumps({"v": PROTOCOL_VERSION, "type": "cancel", "id": task_id}) + "\n")
             proc.stdin.flush()
             cancel_ack = None
