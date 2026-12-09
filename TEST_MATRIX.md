@@ -83,7 +83,8 @@ Terminal wrapper runs must leave `TEST_RUN` absent/empty unless
 - `run_with_cleanup.py` trả exit 1 (`REVIEW_REQUIRED`) khi `TEST_RUN` đã có nội dung từ trước (public gate để lại `TEST_RUN/tmp`;
   cleanup apply để lại `TEST_RUN/evidence`), kể cả khi test đạt. Kết quả test nằm ở trường `outcome`.
 - Giới hạn mặc định của wrapper là 900 giây; full regression cần `--timeout-seconds` lớn hơn.
-- Test đang đỏ sẵn được liệt kê ở [AI_STATE](AI_STATE.md); chúng không phải lỗi thiết lập máy.
+- Full regression trên clone mới có các SKIP sau, không tính PASS: OCR/model thật (hai test, phải bật cổng riêng), tắt GUI (cần `DEV_RUN/VNText.Studio.App.exe`),
+  bảng chuỗi chuẩn Ren'Py (cần template sinh từ SDK), `pwsh` chưa cài, và bốn test cần fixture game Unity (`VNTEXT_GAME_FOLDER`, `VNTEXT_GAME_COPY_ASSET`).
 - Cần thêm thứ ngoài repo, thiếu thì không tính PASS: full-app focused gate (bản cài đã sao chép + ba biến `VNTEXT_WPF_*`),
   release publish/checks (epoch, baseline, candidate — [NEW_MACHINE](docs/NEW_MACHINE.md) §3), `mirror_release_package.py`
   (`--src` tới gói Release), Naninovel/parity (fixture game), một test publisher dùng `pwsh` (SKIP nếu không có PowerShell 7).

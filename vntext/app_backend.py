@@ -30,7 +30,7 @@ from vntext.package_io import (
     write_package,
 )
 
-VERSION = "0.1.50"
+VERSION = "0.1.51"
 
 from vntext.extract import (
     ASSET_INDEX_FIELDS,

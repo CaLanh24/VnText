@@ -7,10 +7,7 @@
 **Làm tiếp ở máy khác:** clone + chép `.vntext-secrets` + `setup.cmd`; phát hành bằng `release/release.py`. Hướng dẫn: [docs/NEW_MACHINE.md](docs/NEW_MACHINE.md).
 Đã tập trên clone sạch (2026-12-08, cùng máy): thiết lập, cổng công khai, `epoch` khởi tạo mới, `baselines`, `publish`, `update-test` (7276 tệp, 0 lệch), `gate`, `cleanup`, `bump` + chuyển epoch. Chưa chứng minh: máy thứ hai thật; đường winget cài .NET 8/GitHub CLI; bước `github` của `release.py`. Bản dựng từ clone khác 0.1.50 công khai ở 72 tệp gói PyInstaller thừa (nay không còn) và các tệp nhúng đường dẫn/mã commit.
 
-**Test đỏ sẵn (full regression trên clone sạch, 2026-12-09; mã app/test không đổi từ 0.1.50; chưa sửa):** 1839 test; sau khi dựng bộ cài bản Việt hóa còn 9 FAIL:
-`test_wpf_workflow` (trang tiếng Anh còn một câu tiếng Việt khi CSV nạp lỗi, đỏ 3/3), `test_artifact_write_policy` (đường dẫn tuyệt đối trong `test_ux_0147.py`),
-`test_owner_report_0136` (issue6), `test_renpy_multiline_dynamic`, `test_renpy_roundtrip`, `test_renpy_subset_patch_e2e`, `test_renpy_ui_inventory`, `test_patch_upgrade` (Ren'Py),
-`test_setup_package` (bước tài nguyên: worker báo `Unexpected UTF-8 BOM`; chưa rõ do môi trường console hay lỗi thật). Nguyên nhân các test còn lại chưa chẩn đoán.
+**Bộ test (clone sạch, đã dựng bộ cài bản Việt hóa):** 9 test đỏ ngày 2026-12-09 đã chẩn đoán và sửa trong 0.1.51 (3 lỗi người dùng gặp được, còn lại là test sai/lỗi thời/do console) — xem [RELEASE_0.1.51](docs/RELEASE_0.1.51.md). SKIP còn lại là điều kiện ngoài repo, ghi ở TEST_MATRIX.
 
 ## Quyết định bền (không nằm ở AGENTS.md)
 
@@ -26,7 +23,7 @@
 - **Writer:** một DEV cố định; không writer song song.
 - **Công cụ UI native:** gate đóng gói dùng UI Automation trong `release/ui/`. agent-desktop (tùy chọn, không đi theo repo, `setup.cmd` không cài) chỉ có trên máy đã cài nó.
 - **Bằng chứng theo hành trình:** `tests/tools/journey_check.py`, `vntext/bug_report.py`, `tests/tools/synth_from_report.py`; nhãn ẩn danh (`corpus-*`), không tên game.
-- **Còn mở từ trước (chưa chạy):** journey Unity v22+ `--grow` thật (dừng vì RAM 8 GB); cỡ chữ Ren'Py chưa kiểm bằng mắt trong game chạy thật; tối ưu extract game rất lớn (~5 phút cho ~240 nghìn dòng); `test_renpy_roundtrip` (cổng glyph từ chối bản dịch còn CJK) chờ Owner quyết.
+- **Còn mở từ trước (chưa chạy):** journey Unity v22+ `--grow` thật (dừng vì RAM 8 GB); cỡ chữ Ren'Py chưa kiểm bằng mắt trong game chạy thật; tối ưu extract game rất lớn (~5 phút cho ~240 nghìn dòng).
 - **Ngân sách:** `release/budget_policy.json` giữ nguyên (1 GiB). Dọn tổng 2026-11-25 xóa 1.143 mục DISPOSABLE (0,48 GB, terminal PASS; báo cáo vẫn REVIEW_REQUIRED vì 35.491 cold-MISSING — đúng thiết kế, không chặn xóa nữa); build tạm `DEV_RUN/obj`, `*/patch_installer_publish` đã xóa. Non-exempt còn ~1,3 GB, toàn là bằng chứng (`TEST_RUN/agent-evidence` 418 MB, `artifact-registry-epochs` 454 MB, `renpy-three-game-qa` 169 MB). Owner 2026-11-26 chọn GIỮ, không rà/xóa thêm. Hệ quả: `run_with_cleanup.py` và các test tạo workspace Ren'Py từ chối chạy vì quota (≈75 test full suite, gồm `test_renpy_roundtrip`) cho tới khi có chỗ hoặc một release task cấp ngân sách tạm; gate public (`audit_gates.py --group public`) không bị ảnh hưởng.
 
 ## Dọn dự án theo audit 2026-11-25 — đã xong, commit `d8a2f6c` đã push (CI PASS)
