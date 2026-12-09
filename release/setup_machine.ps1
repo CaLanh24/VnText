@@ -142,6 +142,7 @@ if (-not (Test-Path -LiteralPath $Stamp)) {
     $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
     $env:DOTNET_SKIP_FIRST_TIME_EXPERIENCE = '1'
     $env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = '0'
+    $env:DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'    # otherwise the first run adds an HTTPS dev certificate to the user's store
     $dotnet = Join-Path $Sdk10 'dotnet.exe'
     $config = Join-Path $work 'NuGet.Config'
     Set-Content -LiteralPath $config -Encoding utf8 -Value '<?xml version="1.0" encoding="utf-8"?><configuration><packageSources><clear /><add key="nuget.org" value="https://api.nuget.org/v3/index.json" /></packageSources></configuration>'

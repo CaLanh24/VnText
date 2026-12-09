@@ -77,7 +77,18 @@ below are historical receipts only and must not be used for a new checkout.
 Terminal wrapper runs must leave `TEST_RUN` absent/empty unless
 `OWNER_TEST_PENDING=1`.
 
-- Full Python regression: `.\.dev-env\.venv\Scripts\python.exe tests/tools/run_with_cleanup.py -- .\.dev-env\.venv\Scripts\python.exe -B -m unittest discover -s tests/unit -v`.
+Điều kiện khi chạy trên clone mới (sau `setup.cmd`, chạy từ gốc repo):
+- Bộ cài bản Việt hóa không đi theo repo. Dựng trước full regression và `dev_bootstrap.py --action smoke` (lệnh ở
+  [DEVELOPMENT](docs/DEVELOPMENT.md#bộ-cài-bản-việt-hóa-cho-testsmoke)); thiếu thì các test patch/installer FAIL hoặc SKIP.
+- `run_with_cleanup.py` trả exit 1 (`REVIEW_REQUIRED`) khi `TEST_RUN` đã có nội dung từ trước (public gate để lại `TEST_RUN/tmp`;
+  cleanup apply để lại `TEST_RUN/evidence`), kể cả khi test đạt. Kết quả test nằm ở trường `outcome`.
+- Giới hạn mặc định của wrapper là 900 giây; full regression cần `--timeout-seconds` lớn hơn.
+- Test đang đỏ sẵn được liệt kê ở [AI_STATE](AI_STATE.md); chúng không phải lỗi thiết lập máy.
+- Cần thêm thứ ngoài repo, thiếu thì không tính PASS: full-app focused gate (bản cài đã sao chép + ba biến `VNTEXT_WPF_*`),
+  release publish/checks (epoch, baseline, candidate — [NEW_MACHINE](docs/NEW_MACHINE.md) §3), `mirror_release_package.py`
+  (`--src` tới gói Release), Naninovel/parity (fixture game), một test publisher dùng `pwsh` (SKIP nếu không có PowerShell 7).
+
+- Full Python regression (khoảng 25 phút): `.\.dev-env\.venv\Scripts\python.exe tests/tools/run_with_cleanup.py --timeout-seconds 7200 -- .\.dev-env\.venv\Scripts\python.exe -B -m unittest discover -s tests/unit -v`.
 - Một test/file: `.\.dev-env\.venv\Scripts\python.exe tests/tools/run_with_cleanup.py -- .\.dev-env\.venv\Scripts\python.exe -B -m unittest discover -s tests/unit -p "test_freeze_hashes.py" -v`.
 - Public gate (giống CI GitHub, không cần quota/workspace game): `.\.dev-env\.venv\Scripts\python.exe tests/tools/audit_gates.py --group public --report <file ngoài TEST_RUN>.json` (nhóm csv/mt/patch/maintenance). Dùng cho thay đổi code thông thường; full regression bên dưới cần non-exempt ≤ quota.
 - Artifact cleanup dry-run: `.\.dev-env\.venv\Scripts\python.exe tests/tools/cleanup_work_artifacts.py --dry-run --inventory-timeout-seconds 3600` (read-only; report only in stdout). Mặc định 30 s không đủ cho registry hiện tại (>35 nghìn bản ghi) và kết thúc `cleanup_timeout`; cùng cờ cho lệnh apply.
@@ -86,7 +97,7 @@ Terminal wrapper runs must leave `TEST_RUN` absent/empty unless
 - WPF build/harness: test `tests/unit/test_wpf_workflow.py`, test này build `wpf_app/VNText.Studio.Workflow.Tests` Release rồi chạy `dotnet exec` harness.
 - Full-app focused gate: `dotnet build .\wpf_app\VNText.Studio.Workflow.Tests\VNText.Studio.Workflow.Tests.csproj -c Debug --no-restore`; set the three `VNTEXT_WPF_*` variables to a copied installed baseline, a versioned candidate executable, and a disposable test root, then run `dotnet run --no-build --project .\wpf_app\VNText.Studio.Workflow.Tests\VNText.Studio.Workflow.Tests.csproj -c Debug -- --full-app-update-only`. This is a synthetic installed-tree fixture and does not establish public Release acceptance.
 - Full-app publisher focused gate: `.\.dev-env\.venv\Scripts\python.exe tests\unit\test_full_app_update_publisher.py -q`.
-- Release publish: `pwsh -NoProfile -ExecutionPolicy Bypass -File .\release\publish.ps1 -SkipWpfUpdatePackage`; request a WPF delta only with explicit `-WpfUpdateVersion <newer-version>`; options also include `-SkipTests`. `-SkipBuild` is rejected for standard Setup publishing.
+- Release publish: `.\.dev-env\release-venv\Scripts\python.exe release\release.py publish` after `epoch` and `baselines` ([NEW_MACHINE](docs/NEW_MACHINE.md) §3); it drives `release/publish.ps1`. Calling the script by hand: `powershell -NoProfile -ExecutionPolicy Bypass -File .\release\publish.ps1 -SkipWpfUpdatePackage`; request a WPF delta only with explicit `-WpfUpdateVersion <newer-version>`; options also include `-SkipTests`. `-SkipBuild` is rejected for standard Setup publishing.
 - Release checks: `VNText Studio.exe --release-verify`, `VNText Studio.exe --smoke-worker`; release script cũng chạy smoke từ cwd Release và `$env:TEMP`.
 - Naninovel probe/play: invoke each through `tests/tools/run_with_cleanup.py`.
 - Parity: invoke each harness through `tests/tools/run_with_cleanup.py`; after FAIL keep only a compact Markdown verdict/error summary and delete heavy run payload.

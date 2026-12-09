@@ -33,7 +33,8 @@ bản dựng khi đó không có nút "Gửi báo lỗi" và không được ph�
 C:\v\.dev-env\.venv\Scripts\python.exe -B C:\v\tests\tools\audit_gates.py --report C:\v\DEV_RUN\public-gates.json
 ```
 
-Các lệnh test/build khác: `TEST_MATRIX.md`, `docs/DEVELOPMENT.md`.
+Các lệnh test/build khác và điều kiện của chúng: `TEST_MATRIX.md` (mục Lệnh baseline), `docs/DEVELOPMENT.md`.
+Smoke và test installer cần dựng bộ cài bản Việt hóa trước (`docs/DEVELOPMENT.md`).
 
 ## 3. Phát hành
 

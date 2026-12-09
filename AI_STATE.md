@@ -7,6 +7,11 @@
 **Làm tiếp ở máy khác:** clone + chép `.vntext-secrets` + `setup.cmd`; phát hành bằng `release/release.py`. Hướng dẫn: [docs/NEW_MACHINE.md](docs/NEW_MACHINE.md).
 Đã tập trên clone sạch (2026-12-08, cùng máy): thiết lập, cổng công khai, `epoch` khởi tạo mới, `baselines`, `publish`, `update-test` (7276 tệp, 0 lệch), `gate`, `cleanup`, `bump` + chuyển epoch. Chưa chứng minh: máy thứ hai thật; đường winget cài .NET 8/GitHub CLI; bước `github` của `release.py`. Bản dựng từ clone khác 0.1.50 công khai ở 72 tệp gói PyInstaller thừa (nay không còn) và các tệp nhúng đường dẫn/mã commit.
 
+**Test đỏ sẵn (full regression trên clone sạch, 2026-12-09; mã app/test không đổi từ 0.1.50; chưa sửa):** 1839 test; sau khi dựng bộ cài bản Việt hóa còn 9 FAIL:
+`test_wpf_workflow` (trang tiếng Anh còn một câu tiếng Việt khi CSV nạp lỗi, đỏ 3/3), `test_artifact_write_policy` (đường dẫn tuyệt đối trong `test_ux_0147.py`),
+`test_owner_report_0136` (issue6), `test_renpy_multiline_dynamic`, `test_renpy_roundtrip`, `test_renpy_subset_patch_e2e`, `test_renpy_ui_inventory`, `test_patch_upgrade` (Ren'Py),
+`test_setup_package` (bước tài nguyên: worker báo `Unexpected UTF-8 BOM`; chưa rõ do môi trường console hay lỗi thật). Nguyên nhân các test còn lại chưa chẩn đoán.
+
 ## Quyết định bền (không nằm ở AGENTS.md)
 
 - Hai vai: Brain/PM lập kế hoạch và nghiệm thu, một DEV viết source. Mỗi vai là một phiên Claude Code; máy mới thì Owner mở phiên mới và đọc tệp này.

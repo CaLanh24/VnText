@@ -12,6 +12,9 @@ tests/
 
 ## Chạy nhanh
 
+Trên clone mới chạy `setup.cmd` trước, rồi chạy từ gốc repo. Điều kiện của từng lệnh (bộ cài bản Việt hóa, exit 1 `REVIEW_REQUIRED`,
+giới hạn thời gian) ở [TEST_MATRIX](../TEST_MATRIX.md#lệnh-baseline). `mirror_release_package.py` cần `--src` tới một gói Release có sẵn.
+
 ```powershell
 # Publish/unit gate (từng file hoặc cả unit/) — có lifecycle cleanup
 .\.dev-env\.venv\Scripts\python.exe tests/tools/run_with_cleanup.py -- .\.dev-env\.venv\Scripts\python.exe -B -m unittest discover -s tests/unit -p "test_freeze_hashes.py" -v

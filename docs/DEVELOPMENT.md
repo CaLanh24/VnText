@@ -161,6 +161,17 @@ PASS từ worker readiness. Lỗi ghi report trả 1. `cleanup_error` không đ�
 cleanup gate độc lập vẫn phải đạt. Lưu command, cwd, env liên quan không có secret,
 stdout/stderr, report và exit code thực. Smoke không thay acceptance GUI/installer.
 
+## Bộ cài bản Việt hóa cho test/smoke
+
+Bước patch của smoke và các test installer cần `release/patch_installer_publish/VNTextPatchInstaller.exe` (bị Git bỏ qua, không đi
+theo repo; app và test tự tìm ở đó). Dựng sau `setup.cmd`, và dựng lại khi sửa `wpf_app/VNText.PatchInstaller`:
+
+```powershell
+$env:NUGET_PACKAGES = "$PWD\.dev-env\cache\nuget"
+$env:DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'
+.\.dev-env\dotnet-sdk-10\dotnet.exe publish wpf_app\VNText.PatchInstaller\VNText.PatchInstaller.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true "-p:DirectoryBuildTargetsPath=$PWD\.dev-env\cache\restore\installer.targets" -o release\patch_installer_publish
+```
+
 ## Test và Release
 
 Test ghi artifact phải qua wrapper; đăng ký root trước tạo, giữ evidence ngoài
